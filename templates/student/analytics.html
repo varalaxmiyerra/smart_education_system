@@ -1,0 +1,412 @@
+{% extends 'student/base.html' %}
+
+{% block title %}Analytics - Student Panel{% endblock %}
+
+{% block page_title %}Learning Analytics{% endblock %}
+
+{% block content %}
+<style>
+    .stat-card {
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 25px;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+    
+    .section-header {
+        border-bottom: 3px solid #085c43;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-weight: 700;
+        color: #085c43;
+    }
+    
+    .progress-stat {
+        margin-bottom: 20px;
+    }
+    
+    .progress-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+    }
+    
+    .progress {
+        height: 10px;
+        border-radius: 5px;
+    }
+    
+    .achievement-badge {
+        background: linear-gradient(135deg, #085c43 0%, #2b2c2c 100%);
+        color: white;
+        padding: 10px 15px;
+        border-radius: 30px;
+        font-weight: 600;
+        margin: 5px;
+        display: inline-block;
+    }
+    
+    .metric-card {
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        border: none;
+        margin-bottom: 25px;
+        height: 100%;
+    }
+    
+    .metric-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .metric-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #085c43;
+    }
+    
+    .metric-title {
+        font-size: 1rem;
+        color: #6c757d;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h3 class="section-header mb-0">Performance Statistics</h3>
+            </div>
+            <div class="card-body">
+                <p class="lead">Your learning performance metrics.</p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-3">
+                        <div class="card metric-card">
+                            <div class="card-body text-center">
+                                <div class="metric-value">{{ enrolled_courses_count }}</div>
+                                <div class="metric-title">Enrolled Courses</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card metric-card">
+                            <div class="card-body text-center">
+                                <div class="metric-value">{{ completed_courses }}</div>
+                                <div class="metric-title">Completed</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card metric-card">
+                            <div class="card-body text-center">
+                                <div class="metric-value">{{ in_progress_courses }}</div>
+                                <div class="metric-title">In Progress</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card metric-card">
+                            <div class="card-body text-center">
+                                <div class="metric-value">{{ average_grade }}%</div>
+                                <div class="metric-title">Avg. Grade</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-line me-2"></i>Learning Progress</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">Track your learning progress over time.</p>
+                <div class="chart-container">
+                    <canvas id="progressChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-pie me-2"></i>Course Distribution</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">Distribution of your enrolled courses.</p>
+                <div class="chart-container">
+                    <canvas id="courseChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5><i class="fas fa-tasks me-2"></i>Course Progress</h5>
+            </div>
+            <div class="card-body">
+                {% for course in course_progress_data %}
+                <div class="progress-stat">
+                    <div class="progress-label">
+                        <span>{{ course.name }}</span>
+                        <span>{{ course.progress }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" data-width="{{ course.progress }}" aria-valuenow="{{ course.progress }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5><i class="fas fa-chalkboard-teacher me-2"></i>Top Performing Trainers</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">Highest rated trainers on the platform.</p>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Trainer</th>
+                                <th>Course</th>
+                                <th>Rating</th>
+                                <th>Students</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- We'll populate this with real data if available -->
+                            <tr>
+                                <td colspan="4" class="text-center">Data not available</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5><i class="fas fa-award me-2"></i>Achievements</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">Your learning milestones and accomplishments.</p>
+                
+                <div class="text-center">
+                    <div class="achievement-badge">
+                        <i class="fas fa-medal me-2"></i>Fast Learner
+                    </div>
+                    <div class="achievement-badge">
+                        <i class="fas fa-star me-2"></i>Top Performer
+                    </div>
+                    <div class="achievement-badge">
+                        <i class="fas fa-book me-2"></i>Bookworm
+                    </div>
+                    <div class="achievement-badge">
+                        <i class="fas fa-tasks me-2"></i>Assignment Master
+                    </div>
+                    <div class="achievement-badge">
+                        <i class="fas fa-chart-line me-2"></i>Consistent Progress
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h6>Next Milestone</h6>
+                    <div class="progress-stat">
+                        <div class="progress-label">
+                            <span>Complete 5 Courses</span>
+                            <span>4/5</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" style="width: 80%; background: linear-gradient(90deg, #085c43, #2b2c2c);" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Set progress bar widths using JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+        var progressBars = document.querySelectorAll('.progress-bar[data-width]');
+        progressBars.forEach(function(bar) {
+            var width = bar.getAttribute('data-width');
+            bar.style.width = width + '%';
+            bar.style.background = 'linear-gradient(90deg, #085c43, #2b2c2c)';
+        });
+    });
+    
+    // Function to get color based on progress value
+    function getProgressColor(value) {
+        if (value >= 80) return '#28a745'; // Green
+        if (value >= 60) return '#ffc107'; // Yellow
+        if (value >= 40) return '#fd7e14'; // Orange
+        return '#dc3545'; // Red
+    }
+    
+    // Get average grade from the DOM
+    var averageGradeElement = document.querySelector('.metric-value');
+    var averageGrade = 75; // Default value
+    if (averageGradeElement) {
+        var averageGradeText = averageGradeElement.textContent;
+        var gradeMatch = averageGradeText.match(/(\d+)%/);
+        if (gradeMatch) {
+            averageGrade = parseInt(gradeMatch[1]);
+        }
+    }
+    
+    // Progress Chart
+    var progressCtx = document.getElementById('progressChart').getContext('2d');
+    var progressChart = new Chart(progressCtx, {
+        type: 'line',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+            datasets: [{
+                label: 'Overall Progress (%)',
+                data: [20, 35, 45, 60, 75, averageGrade],
+                borderColor: 'rgba(8, 148, 83, 1)',
+                backgroundColor: 'rgba(8, 148, 83, 0.1)',
+                tension: 0.3,
+                fill: true,
+                pointBackgroundColor: 'rgba(8, 148, 83, 1)',
+                pointBorderColor: '#fff',
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.1)'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.1)'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        font: {
+                            size: 14
+                        }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + context.parsed.y + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Course Distribution Chart
+    var courseNames = [];
+    var courseProgress = [];
+    var courseColors = [];
+    
+    // Get course data from the progress bars
+    var progressStats = document.querySelectorAll('.progress-stat');
+    progressStats.forEach(function(stat) {
+        var labelElement = stat.querySelector('.progress-label span:first-child');
+        var valueElement = stat.querySelector('.progress-bar');
+        
+        if (labelElement && valueElement) {
+            var label = labelElement.textContent;
+            var value = parseInt(valueElement.getAttribute('data-width'));
+            
+            courseNames.push(label);
+            courseProgress.push(value);
+            courseColors.push(getProgressColor(value));
+        }
+    });
+    
+    var courseCtx = document.getElementById('courseChart').getContext('2d');
+    var courseChart = new Chart(courseCtx, {
+        type: 'doughnut',
+        data: {
+            labels: courseNames,
+            datasets: [{
+                label: 'Course Progress',
+                data: courseProgress,
+                backgroundColor: courseColors,
+                borderColor: '#fff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: {
+                            size: 12
+                        },
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.parsed + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

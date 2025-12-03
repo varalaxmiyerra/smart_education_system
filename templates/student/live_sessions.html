@@ -1,0 +1,59 @@
+{% extends 'student/base.html' %}
+
+{% block title %}Live Sessions - Student Panel{% endblock %}
+
+{% block page_title %}Live Sessions{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Upcoming Live Sessions</h5>
+            </div>
+            <div class="card-body">
+                <p>Join live sessions for your enrolled courses.</p>
+                
+                {% if live_sessions %}
+                    <div class="row">
+                        {% for session in live_sessions %}
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title">{{ session.title }}</h5>
+                                        <p class="card-text">
+                                            {{ session.start_time|date:"l, M d, Y" }}<br>
+                                            {{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}
+                                        </p>
+                                        <p class="text-muted">Course: {{ session.course.name }}</p>
+                                        <p class="text-muted">Instructor: {{ session.trainer.name }}</p>
+                                        {% if session.meeting_link %}
+                                            <a href="{{ session.meeting_link }}" class="btn btn-success" target="_blank">Join Session</a>
+                                        {% elif session.room %}
+                                            <p class="text-muted">Room: {{ session.room }}</p>
+                                            <a href="#" class="btn btn-outline-primary">Prepare Session</a>
+                                        {% else %}
+                                            <a href="#" class="btn btn-outline-primary">Prepare Session</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {% if forloop.counter|divisibleby:2 %}
+                                </div>
+                                <div class="row">
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-video fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Upcoming Live Sessions</h4>
+                        <p class="lead text-muted">There are currently no scheduled live sessions for your enrolled courses.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

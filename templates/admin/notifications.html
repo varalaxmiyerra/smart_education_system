@@ -1,0 +1,92 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Notifications - Smart Education System{% endblock %}
+
+{% block page_title %}Notifications Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Create New Notification</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="message" class="form-label">Message</label>
+                                <textarea class="form-control" id="message" name="message" rows="3" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="recipient_group" class="form-label">Recipient Group</label>
+                                <select class="form-select" id="recipient_group" name="recipient_group" required>
+                                    <option value="">Select recipient group</option>
+                                    <option value="trainers">Trainers</option>
+                                    <option value="students">Students</option>
+                                    <option value="all">All Users</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Notification</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>All Notifications</h5>
+            </div>
+            <div class="card-body">
+                {% if notifications %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Message</th>
+                                    <th>Recipient Group</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for notification in notifications %}
+                                    <tr>
+                                        <td>{{ notification.message|truncatewords:10 }}</td>
+                                        <td>
+                                            {% if notification.recipient_group == 'trainers' %}
+                                                <span class="badge bg-info">Trainers</span>
+                                            {% elif notification.recipient_group == 'students' %}
+                                                <span class="badge bg-success">Students</span>
+                                            {% else %}
+                                                <span class="badge bg-primary">All Users</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ notification.date|date:"M d, Y H:i" }}</td>
+                                        <td>
+                                            <a href="{% url 'admin_panel:delete_notification' notification.id %}" class="btn btn-sm btn-danger delete-btn">Delete</a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p>No notifications found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

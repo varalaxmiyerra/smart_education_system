@@ -1,0 +1,288 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Materials - Smart Education System{% endblock %}
+
+{% block page_title %}Materials Management{% endblock %}
+
+{% block content %}
+<style>
+    .section-header {
+        border-bottom: 3px solid #085c43;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-weight: 700;
+        color: #edeeee;
+    }
+    
+    .form-control {
+        border-radius: 8px;
+        padding: 12px 15px;
+        border: 1px solid #ced4da;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: #085c43;
+        box-shadow: 0 0 0 0.25rem rgba(8, 92, 67, 0.25);
+    }
+    
+    .form-select {
+        border-radius: 8px;
+        padding: 12px 15px;
+        border: 1px solid #ced4da;
+        transition: all 0.3s ease;
+    }
+    
+    .form-select:focus {
+        border-color: #085c43;
+        box-shadow: 0 0 0 0.25rem rgba(8, 92, 67, 0.25);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #085c43 0%, #2b2c2c 100%);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-warning {
+        background: linear-gradient(135deg, #ff6b6b, #ffa502);
+        border: none;
+        padding: 8px 15px;
+        border-radius: 30px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-warning:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+    
+    .btn-danger {
+        background: linear-gradient(135deg, #ff4757, #ff3742);
+        border: none;
+        padding: 8px 15px;
+        border-radius: 30px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+    
+    .btn-sm {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.875rem;
+    }
+    
+    .table-responsive {
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .table-striped > tbody > tr:nth-of-type(odd) {
+        background-color: rgba(8, 92, 67, 0.03);
+    }
+    
+    .table th {
+        background: linear-gradient(to right, #085c43, #1a5c4a);
+        color: white;
+        font-weight: 600;
+        border: none;
+    }
+    
+    .badge.bg-success {
+        background: linear-gradient(135deg, #20bf6b, #085c43) !important;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+    
+    .badge.bg-warning {
+        background: linear-gradient(135deg, #ff9f1a, #ff6b6b) !important;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+    
+    .action-buttons .btn {
+        margin-right: 5px;
+        margin-bottom: 5px;
+    }
+    
+    .file-link {
+        color: #085c43;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .file-link:hover {
+        color: #2b2c2c;
+        text-decoration: underline;
+    }
+    
+    .stat-icon {
+        font-size: 3rem;
+        color: #085c43;
+        margin-bottom: 20px;
+    }
+    
+    .material-image {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 5px;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <button id="showMaterialForm" class="btn btn-primary mb-3">
+            <i class="fas fa-plus-circle me-2"></i>Upload New Material
+        </button>
+        
+        <div id="materialFormContainer" style="display: none;">
+            <div class="card stat-card">
+                <div class="card-header">
+                    <h3 class="section-header mb-0">Upload New Material</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="file" class="form-label">File</label>
+                                    <input type="file" class="form-control" id="file" name="file" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="image" class="form-label">Material Image (Optional)</label>
+                                    <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="related_course" class="form-label">Related Course</label>
+                                    <select class="form-select" id="related_course" name="related_course" required>
+                                        <option value="">Select a course</option>
+                                        {% for course in courses %}
+                                            <option value="{{ course.id }}">{{ course.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload me-2"></i>Upload Material
+                        </button>
+                        <button type="button" id="hideMaterialForm" class="btn btn-secondary">Cancel</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card stat-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="section-header mb-0">All Materials</h3>
+                <a href="{% url 'admin_panel:export_materials_csv' %}" class="btn btn-success btn-sm">
+                    <i class="fas fa-download me-1"></i>Export CSV
+                </a>
+            </div>
+            <div class="card-body">
+                {% if materials %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <!-- <th>Title</th> -->
+                                    <th>Course</th>
+                                    <th>File</th>
+                                    <th>Upload Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for material in materials %}
+                                    <tr>
+                                        <td>
+                                            {% if material.image %}
+                                                <img src="{{ material.image.url }}" alt="{{ material.title }}" class="material-image">
+                                            {% else %}
+                                                <span class="badge bg-secondary">No Image</span>
+                                            {% endif %}
+                                        </td>
+                                        <!-- <td>{{ material.title }}</td> -->
+                                        <td>{{ material.related_course.name }}</td>
+                                        <td>
+                                            {% if material.file %}
+                                                <a href="{{ material.file.url }}" class="file-link" target="_blank">
+                                                    <i class="fas fa-file me-1"></i>{{ material.file.name|truncatechars:20 }}
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">No file</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ material.upload_date|date:"M d, Y" }}</td>
+                                        <td>
+                                            {% if material.approved %}
+                                                <span class="badge bg-success">Approved</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="action-buttons">
+                                            {% if not material.approved %}
+                                                <a href="{% url 'admin_panel:approve_material' material.id %}" class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-check-circle me-1"></i>Approve
+                                                </a>
+                                            {% endif %}
+                                            <a href="{% url 'admin_panel:edit_material' material.id %}" class="btn btn-info btn-sm">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{{ material.file.url }}" class="btn btn-primary btn-sm" target="_blank" download>
+                                                <i class="fas fa-download"></i>
+                                            </a>
+                                            <a href="{% url 'admin_panel:delete_material' material.id %}" class="btn btn-danger btn-sm delete-confirm" data-confirm-message="Are you sure you want to delete this material?">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No materials available</h4>
+                        <p class="text-muted">Upload materials using the form above.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

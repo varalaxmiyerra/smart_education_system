@@ -1,0 +1,45 @@
+from django.urls import path
+from . import views
+
+app_name = 'admin_panel'
+
+urlpatterns = [
+    path('', views.dashboard_view, name='dashboard'),
+    path('trainers/', views.trainer_page_view, name='trainer_page'),
+    path('trainers/export/', views.export_trainers_csv, name='export_trainers_csv'),
+    path('trainers/edit/<int:trainer_id>/', views.edit_trainer, name='edit_trainer'),
+    path('trainers/delete/<int:trainer_id>/', views.delete_trainer, name='delete_trainer'),
+    path('students/', views.student_page_view, name='student_page'),
+    path('students/export/', views.export_students_csv, name='export_students_csv'),
+    path('students/edit/<int:student_id>/', views.edit_student, name='edit_student'),
+    path('students/delete/<int:student_id>/', views.delete_student, name='delete_student'),
+    path('courses/', views.course_view, name='courses'),
+    path('courses/export/', views.export_courses_csv, name='export_courses_csv'),
+    path('courses/view/<int:course_id>/', views.view_course, name='view_course'),
+    path('courses/edit/<int:course_id>/', views.edit_course, name='edit_course'),
+    path('courses/delete/<int:course_id>/', views.delete_course, name='delete_course'),
+    path('analytics/', views.analytics_view, name='analytics'),
+    path('materials/', views.materials_view, name='materials'),
+    path('materials/export/', views.export_materials_csv, name='export_materials_csv'),
+    path('materials/edit/<int:material_id>/', views.edit_material, name='edit_material'),
+    path('materials/approve/<int:material_id>/', views.approve_material, name='approve_material'),
+    path('materials/delete/<int:material_id>/', views.delete_material, name='delete_material'),
+    path('videos/', views.videos_view, name='videos'),
+    path('videos/export/', views.export_videos_csv, name='export_videos_csv'),
+    path('videos/edit/<int:video_id>/', views.edit_video, name='edit_video'),
+    path('videos/delete/<int:video_id>/', views.delete_video, name='delete_video'),
+    path('about/', views.about_view, name='about'),
+    path('contact/', views.contact_info_view, name='contact'),
+    path('contact/send-message/', views.send_user_message, name='send_user_message'),
+    path('contact/export/', views.export_contacts_csv, name='export_contacts_csv'),
+    path('contact/delete/<int:contact_id>/', views.delete_contact, name='delete_contact'),
+    path('contact/reply/<int:contact_id>/', views.reply_contact, name='reply_contact'),
+    path('notifications/', views.notifications_view, name='notifications'),
+    path('notifications/delete/<int:notification_id>/', views.delete_notification, name='delete_notification'),
+    path('settings/', views.system_settings_view, name='system_settings'),
+    path('profile/', views.profile_view, name='profile'),
+    path('search/', views.search_results_view, name='search_results'),
+    path('attendance/', views.attendance_view, name='attendance'),
+    path('attendance/report/', views.attendance_report_view, name='attendance_report'),
+    # path('test/', views.test_view, name='test_view'),  # Remove test URL
+]

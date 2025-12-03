@@ -1,0 +1,414 @@
+{% extends 'student/base.html' %}
+
+{% block title %}Dashboard - Student Panel{% endblock %}
+
+{% block page_title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    .stat-box {
+        padding: 15px;
+        border-radius: 10px;
+        background: linear-gradient(to bottom, #ffffff, #f8f9fa);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .stat-box:hover {
+        transform: translateY(-3px);
+    }
+
+    .stat-icon {
+        margin-bottom: 10px;
+    }
+
+    .stat-number {
+        font-weight: 700;
+        margin-bottom: 5px;
+        font-size: 1.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+    
+    .activity-feed .feed-item {
+        padding: 10px 0;
+        border-left: 2px solid #085c43;
+        position: relative;
+        padding-left: 20px;
+        margin-left: 10px;
+    }
+
+    .activity-feed .feed-item:before {
+        content: '';
+        position: absolute;
+        left: -6px;
+        top: 15px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #085c43;
+    }
+
+    .feed-date {
+        font-size: 0.75rem;
+        color: #085c43;
+        font-weight: 600;
+    }
+
+    .feed-text {
+        margin-top: 3px;
+        color: #333;
+        font-size: 0.9rem;
+    }
+    
+    body.dark-mode .feed-text {
+        color: #e0e0e0;
+    }
+    
+    /* Ensure uniform sizing for all containers */
+    .uniform-sizing {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .uniform-sizing .card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    /* Specific height adjustments for better uniformity */
+    .chart-container {
+        min-height: 350px;
+    }
+    
+    .activity-container {
+        min-height: 300px;
+    }
+    
+    /* Width adjustment classes */
+    .full-width {
+        width: 100%;
+    }
+    
+    /* Enhanced course card styling */
+    .course-card {
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .course-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .course-title {
+        color: #085c43;
+    }
+    
+    .course-description {
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <!-- Welcome Section with Gradient Background -->
+        <div class="card stat-card mb-4" style="background: linear-gradient(135deg, #0a7a55 0%, #757677 100%); color: white;">
+            <div class="card-body text-center">
+                <h2>Welcome, {{ student.name }}!</h2>
+                <p class="lead">Welcome to your student dashboard. Here you can access your courses, materials, and track your progress.</p>
+            </div>
+        </div>
+        
+        <div class="card stat-card">
+            <div class="card-body">
+                
+                <div class="row mt-4">
+                    <div class="col-md-4 mb-3 d-flex">
+                        <div class="card stat-card text-white bg-primary mb-3 h-100">
+                            <div class="card-header">
+                                <i class="fas fa-book me-2"></i>Enrolled Courses
+                            </div>
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                <h5 class="card-title stat-number">{{ enrolled_courses_count }}</h5>
+                                <p class="card-text">Active courses</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3 d-flex">
+                        <div class="card stat-card text-white bg-success mb-3 h-100">
+                            <div class="card-header">
+                                <i class="fas fa-check-circle me-2"></i>Completed Assignments
+                            </div>
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                <h5 class="card-title stat-number">{{ completed_assignments }}</h5>
+                                <p class="card-text">Out of 12</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3 d-flex">
+                        <div class="card stat-card text-white bg-warning mb-3 h-100">
+                            <div class="card-header">
+                                <i class="fas fa-clock me-2"></i>Pending Assignments
+                            </div>
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                <h5 class="card-title stat-number">{{ pending_assignments }}</h5>
+                                <p class="card-text">Due soon</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Row -->
+                <div class="row mt-4">
+                    <div class="col-md-8 mb-3 d-flex">
+                        <div class="card stat-card h-100 uniform-sizing chart-container full-width">
+                            <div class="card-header">
+                                <h5><i class="fas fa-chart-line me-2"></i>Your Progress Overview</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="studentProgressChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3 d-flex">
+                        <div class="card stat-card h-100 uniform-sizing chart-container full-width">
+                            <div class="card-header">
+                                <h5><i class="fas fa-chart-pie me-2"></i>Course Distribution</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="studentCourseChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6 mb-3 d-flex">
+                        <div class="card stat-card h-100 uniform-sizing activity-container full-width">
+                            <div class="card-header">
+                                <h5><i class="fas fa-history me-2"></i>Recent Activities</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="activity-feed">
+                                    {% for activity in recent_activities %}
+                                        <div class="feed-item">
+                                            <div class="feed-date">{{ activity.date }}</div>
+                                            <div class="feed-text">{{ activity.text|safe }}</div>
+                                        </div>
+                                    {% empty %}
+                                        <div class="feed-item">
+                                            <div class="feed-date">Just now</div>
+                                            <div class="feed-text">No recent activities</div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3 d-flex">
+                        <div class="card stat-card h-100 uniform-sizing activity-container full-width">
+                            <div class="card-header">
+                                <h5><i class="fas fa-envelope me-2"></i>Messages from Trainers</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if trainer_messages %}
+                                    <div class="list-group">
+                                        {% for message in trainer_messages|slice:":3" %}
+                                            <a href="{% url 'student_panel:contact' %}" class="list-group-item list-group-item-action">
+                                                <div class="d-flex w-100 justify-content-between">
+                                                    <h6 class="mb-1">{{ message.name }}</h6>
+                                                    <small>{{ message.created_at|date:"M d, Y" }}</small>
+                                                </div>
+                                                <p class="mb-1">
+                                                    {% if '[TO SPECIFIC STUDENTS]' in message.message %}
+                                                        <span class="badge bg-success me-1">Specific</span>
+                                                    {% elif '[TO STUDENTS]' in message.message %}
+                                                        <span class="badge bg-primary me-1">General</span>
+                                                    {% endif %}
+                                                    {{ message.message|truncatewords:10 }}
+                                                </p>
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="text-center mt-3">
+                                        <a href="{% url 'student_panel:contact' %}" class="btn btn-outline-primary">
+                                            <i class="fas fa-eye me-1"></i>View All Messages
+                                        </a>
+                                    </div>
+                                {% else %}
+                                    <div class="text-center py-3">
+                                        <i class="fas fa-envelope-open-text fa-2x text-muted mb-2"></i>
+                                        <p class="text-muted mb-0">No messages from trainers</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12 mb-3">
+                        <div class="card stat-card h-100">
+                            <div class="card-header">
+                                <h5><i class="fas fa-graduation-cap me-2"></i>Your Courses</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if student.enrolled_courses.all %}
+                                    <div class="row">
+                                        {% for course in student.enrolled_courses.all %}
+                                            <div class="col-md-4 mb-4">
+                                                <div class="card course-card h-100 shadow-sm border-0 rounded-3">
+                                                    <div class="card-body d-flex flex-column">
+                                                        <div class="d-flex w-100 justify-content-between mb-3">
+                                                            <h6 class="mb-0 course-title fw-bold">{{ course.name }}</h6>
+                                                            <span class="badge bg-success">Ongoing</span>
+                                                        </div>
+                                                        {% if course.image_url %}
+                                                            <img src="{{ course.image_url }}" alt="{{ course.name }}" class="img-fluid rounded mb-3" style="max-height: 150px; object-fit: cover;">
+                                                        {% else %}
+                                                            <div class="bg-light rounded mb-3 d-flex align-items-center justify-content-center" style="height: 150px;">
+                                                                <i class="fas fa-book fa-3x text-muted"></i>
+                                                            </div>
+                                                        {% endif %}
+                                                        <p class="mb-3 text-muted course-description">{{ course.description|truncatewords:20 }}</p>
+                                                        <div class="mt-auto">
+                                                            <div class="d-grid gap-2">
+                                                                <a href="{% url 'student_panel:courses' %}" class="btn btn-primary">
+                                                                    <i class="fas fa-eye me-1"></i> View Course
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <div class="text-center py-5">
+                                        <div class="mb-4">
+                                            <i class="fas fa-book-open fa-3x text-muted"></i>
+                                        </div>
+                                        <h4 class="text-muted">No Courses Enrolled</h4>
+                                        <p class="lead text-muted">You are not enrolled in any courses yet.</p>
+                                        <a href="{% url 'student_panel:search_results' %}?q=" class="btn btn-primary mt-3">
+                                            <i class="fas fa-search me-2"></i>Browse Courses
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Parse the data from the view
+    const progressLabels = JSON.parse('{{ progress_labels_json|escapejs }}');
+    const progressData = JSON.parse('{{ progress_data_json|escapejs }}');
+    const courseLabels = JSON.parse('{{ course_labels_json|escapejs }}');
+    const courseData = JSON.parse('{{ course_data_json|escapejs }}');
+    
+    // Student Progress Chart
+    var studentProgressCtx = document.getElementById('studentProgressChart').getContext('2d');
+    var studentProgressChart = new Chart(studentProgressCtx, {
+        type: 'line',
+        data: {
+            labels: progressLabels,
+            datasets: [{
+                label: 'Your Progress (%)',
+                data: progressData,
+                borderColor: 'rgba(54, 162, 235, 1)',
+                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                tension: 0.1,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.1)'
+                    }
+                },
+                x: {
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.1)'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        font: {
+                            size: 14
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Course Distribution Chart
+    var studentCourseCtx = document.getElementById('studentCourseChart').getContext('2d');
+    var studentCourseChart = new Chart(studentCourseCtx, {
+        type: 'doughnut',
+        data: {
+            labels: courseLabels,
+            datasets: [{
+                label: 'Courses',
+                data: courseData,
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.8)',
+                    'rgba(54, 162, 235, 0.8)',
+                    'rgba(255, 205, 86, 0.8)',
+                    'rgba(75, 192, 192, 0.8)',
+                    'rgba(153, 102, 255, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 205, 86, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(153, 102, 255, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: {
+                            size: 12
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

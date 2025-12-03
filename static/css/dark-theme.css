@@ -1,0 +1,132 @@
+/* Dark Theme Styles */
+body.dark-mode {
+    background-color: #121212;
+    color: #e0e0e0;
+}
+
+.dark-mode .navbar {
+    background-color: #0e5a4a !important;
+    border-color: #333 !important;
+}
+
+.dark-mode .navbar-brand,
+.dark-mode .nav-link {
+    color: #e0e0e0 !important;
+}
+
+.dark-mode .card {
+    background-color: #1e1e1e;
+    border-color: #333;
+}
+
+.dark-mode .card-header {
+    background-color: #252525;
+    border-color: #333;
+}
+
+.dark-mode .table {
+    color: #e0e0e0;
+}
+
+.dark-mode .table-striped > tbody > tr:nth-of-type(odd) {
+    background-color: #252525;
+}
+
+.dark-mode .table-bordered {
+    border-color: #333;
+}
+
+.dark-mode .table-bordered > thead > tr > th,
+.dark-mode .table-bordered > tbody > tr > th,
+.dark-mode .table-bordered > tfoot > tr > th,
+.dark-mode .table-bordered > thead > tr > td,
+.dark-mode .table-bordered > tbody > tr > td,
+.dark-mode .table-bordered > tfoot > tr > td {
+    border-color: #333;
+}
+
+.dark-mode .form-control {
+    background-color: #252525;
+    border-color: #333;
+    color: #e0e0e0;
+}
+
+.dark-mode .form-control:focus {
+    background-color: #252525;
+    border-color: #666;
+    color: #e0e0e0;
+    box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.1);
+}
+
+.dark-mode .form-select {
+    background-color: #252525;
+    border-color: #333;
+    color: #e0e0e0;
+}
+
+.dark-mode .btn-primary {
+    background-color: #424242;
+    border-color: #555;
+    color: #e0e0e0;
+}
+
+.dark-mode .btn-primary:hover {
+    background-color: #555;
+    border-color: #666;
+}
+
+.dark-mode .btn-secondary {
+    background-color: #333;
+    border-color: #444;
+    color: #e0e0e0;
+}
+
+.dark-mode .btn-secondary:hover {
+    background-color: #444;
+    border-color: #555;
+}
+
+.dark-mode .sidebar {
+    background-color: #1f1f1f;
+    border-color: #333;
+}
+
+.dark-mode .sidebar .nav-link {
+    color: #e0e0e0;
+}
+
+.dark-mode .sidebar .nav-link:hover {
+    background-color: #252525;
+}
+
+.dark-mode .sidebar .nav-link.active {
+    background-color: #252525;
+    color: #fff;
+}
+
+.dark-mode .dropdown-menu {
+    background-color: #1f1f1f;
+    border-color: #333;
+}
+
+.dark-mode .dropdown-item {
+    color: #e0e0e0;
+}
+
+.dark-mode .dropdown-item:hover {
+    background-color: #252525;
+}
+
+.dark-mode .badge {
+    color: #121212;
+}
+
+.dark-mode .alert {
+    background-color: #252525;
+    border-color: #333;
+    color: #e0e0e0;
+}
+
+.dark-mode hr {
+    border-color: #333;
+}

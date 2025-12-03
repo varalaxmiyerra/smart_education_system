@@ -1,0 +1,439 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Contact Management - Smart Education System{% endblock %}
+
+{% block page_title %}Contact Management{% endblock %}
+
+{% block content %}
+<style>
+    .stat-card {
+        border-radius: 6px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 12px;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 180px;
+        width: 100%;
+    }
+    
+    .section-header {
+        border-bottom: 2px solid #085c43;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+        font-weight: 700;
+        color: #085c43;
+        font-size: 1.2rem;
+    }
+    
+    .stat-number {
+        font-weight: 700;
+        margin-bottom: 2px;
+        font-size: 1.2rem;
+    }
+    
+    .stat-label {
+        font-size: 0.7rem;
+        color: #6c757d;
+    }
+    
+    .icon-stat {
+        font-size: 1.3rem;
+        color: #085c43;
+        margin-bottom: 6px;
+    }
+    
+    .contact-form {
+        background: linear-gradient(to bottom, #ffffff, #f8f9fa);
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        padding: 12px;
+        margin-bottom: 15px;
+        border-left: 4px solid #085c43;
+    }
+    
+    .contact-form .section-header {
+        color: #085c43;
+    }
+    
+    .trainer-to-student {
+        background-color: #fff3e0;
+        border-left: 2px solid #ff9800;
+    }
+    
+    .message-card {
+        border-radius: 5px;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+        margin-bottom: 8px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .message-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+        padding: 8px;
+        border-radius: 5px 5px 0 0;
+    }
+    
+    .message-body {
+        padding: 8px;
+    }
+    
+    .message-footer {
+        background-color: #f8f9fa;
+        border-top: 1px solid #e9ecef;
+        padding: 5px 8px;
+        border-radius: 0 0 5px 5px;
+    }
+    
+    .action-buttons .btn {
+        margin-right: 2px;
+        margin-bottom: 2px;
+        padding: 3px 6px;
+        font-size: 0.7rem;
+    }
+    
+    .badge-notification {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        font-size: 0.55rem;
+    }
+    
+    /* Reduced padding for table cells */
+    .table td, .table th {
+        padding: 5px;
+        font-size: 0.8rem;
+    }
+    
+    /* Smaller card headers */
+    .card-header {
+        padding: 8px 10px;
+    }
+    
+    .card-header h5 {
+        font-size: 1rem;
+    }
+    
+    /* Smaller form elements */
+    .form-control, .form-select {
+        padding: 5px 8px;
+        font-size: 0.8rem;
+    }
+    
+    .form-label {
+        font-size: 0.8rem;
+    }
+    
+    .btn {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+    }
+    
+    /* Statistics card styling */
+    .statistics-card {
+        padding: 10px 6px;
+        min-height: 100px;
+        background: linear-gradient(135deg, #085c43 0%, #2b2c2c 100%);
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .statistics-card .icon-stat {
+        color: white;
+        font-size: 1.5rem;
+        margin-bottom: 8px;
+    }
+    
+    .statistics-card .card-title {
+        color: white;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+        font-weight: 600;
+    }
+    
+    .statistics-card .stat-number {
+        color: white;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 3px;
+    }
+    
+    .statistics-card .stat-label {
+        color: #e0e0e0;
+        font-size: 0.7rem;
+    }
+    
+    .stat-number.display-4 {
+        font-size: 1.4rem;
+    }
+    
+    /* Contact message card styling */
+    .contact-message-card {
+        padding: 8px 6px;
+        min-height: 60px;
+        font-size: 0.8rem;
+    }
+    
+    /* Tab styling */
+    .nav-tabs .nav-link {
+        font-size: 0.9rem;
+        padding: 8px 12px;
+    }
+    
+    /* Lead text styling */
+    .lead {
+        font-size: 0.9rem;
+    }
+    
+    /* Contact Statistics section header */
+    .contact-statistics-header {
+        background: linear-gradient(to right, #085c43, #1a5c4a);
+        color: white;
+        border-radius: 8px 8px 0 0;
+    }
+    
+    .contact-statistics-header .section-header {
+        color: white;
+        border-bottom: 2px solid white;
+    }
+</style>
+
+<!-- Contact Statistics Section -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card stat-card">
+            <div class="card-header contact-statistics-header">
+                <h3 class="section-header mb-0">Contact Statistics</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card text-center stat-card statistics-card">
+                            <div class="card-body">
+                                <div class="icon-stat">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <h5 class="card-title">Total Messages</h5>
+                                <p class="stat-number display-4 text-primary">{{ contacts|length }}</p>
+                                <p class="stat-label">All contact messages</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center stat-card statistics-card">
+                            <div class="card-body">
+                                <div class="icon-stat">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <h5 class="card-title">Today's Messages</h5>
+                                <p class="stat-number display-4 text-success">{{ today_contacts_count }}</p>
+                                <p class="stat-label">Received today</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center stat-card statistics-card">
+                            <div class="card-body">
+                                <div class="icon-stat">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <h5 class="card-title">This Week</h5>
+                                <p class="stat-number display-4 text-warning">{{ week_contacts_count }}</p>
+                                <p class="stat-label">Messages this week</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center stat-card statistics-card">
+                            <div class="card-body">
+                                <div class="icon-stat">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <h5 class="card-title">Unique Senders</h5>
+                                <p class="stat-number display-4 text-info">{{ unique_senders_count }}</p>
+                                <p class="stat-label">Different contacts</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Send Direct Message Section -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="contact-form">
+            <h3 class="section-header">Send Direct Message</h3>
+            <p class="lead">Send a direct message to a specific user. The message will appear in their notification area.</p>
+            <form method="post" action="{% url 'admin_panel:send_user_message' %}">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Your Name</label>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="Enter your name" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Your Email</label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="subject" class="form-label">Subject</label>
+                    <input type="text" class="form-control" id="subject" name="subject" placeholder="Enter message subject" required>
+                </div>
+                <div class="mb-3">
+                    <label for="message" class="form-label">Message</label>
+                    <textarea class="form-control" id="message" name="message" rows="4" placeholder="Enter your message" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Messages Section -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <!-- Nav tabs -->
+        <ul class="nav nav-tabs" id="contactTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="all-messages-tab" data-bs-toggle="tab" data-bs-target="#all-messages" type="button" role="tab">
+                    All Messages
+                    {% if contacts %}<span class="badge bg-primary badge-notification">{{ contacts|length }}</span>{% endif %}
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="trainer-messages-tab" data-bs-toggle="tab" data-bs-target="#trainer-messages" type="button" role="tab">
+                    Trainer Messages
+                    {% if support_messages %}<span class="badge bg-warning badge-notification">{{ support_messages|length }}</span>{% endif %}
+                </button>
+            </li>
+        </ul>
+        
+        <!-- Tab content -->
+        <div class="tab-content" id="contactTabContent">
+            <!-- All Messages Tab -->
+            <div class="tab-pane fade show active" id="all-messages" role="tabpanel">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">All Contact Messages</h5>
+                        <a href="{% url 'admin_panel:export_contacts_csv' %}" class="btn btn-success btn-sm">
+                            <i class="fas fa-download me-1"></i>Export CSV
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        {% if contacts %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Message</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for contact in contacts %}
+                                            <tr class="contact-message-card">
+                                                <td>{{ contact.name }}</td>
+                                                <td>{{ contact.email }}</td>
+                                                <td>{{ contact.message|truncatewords:10 }}</td>
+                                                <td>{{ contact.created_at|date:"M d, Y H:i" }}</td>
+                                                <td class="action-buttons">
+                                                    <a href="{% url 'admin_panel:reply_contact' contact.id %}" class="btn btn-sm btn-primary">
+                                                        <i class="fas fa-reply me-1"></i>Reply
+                                                    </a>
+                                                    <a href="{% url 'admin_panel:delete_contact' contact.id %}" class="btn btn-sm btn-danger delete-confirm" data-confirm-message="Are you sure you want to delete this message?">
+                                                        <i class="fas fa-trash me-1"></i>Delete
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <h4 class="text-muted">No messages found</h4>
+                                <p class="text-muted">There are no contact messages at this time.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Trainer Messages Tab -->
+            <div class="tab-pane fade" id="trainer-messages" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Messages from Trainers to Students</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if support_messages %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Trainer</th>
+                                            <th>Subject</th>
+                                            <th>Message</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for message in support_messages %}
+                                            <tr class="trainer-to-student contact-message-card">
+                                                <td>{{ message.name }}</td>
+                                                <td>{{ message.subject }}</td>
+                                                <td>{{ message.message|truncatewords:15 }}</td>
+                                                <td>{{ message.created_at|date:"M d, Y H:i" }}</td>
+                                                <td class="action-buttons">
+                                                    <a href="{% url 'admin_panel:reply_contact' message.id %}" class="btn btn-sm btn-primary">
+                                                        <i class="fas fa-reply me-1"></i>Reply
+                                                    </a>
+                                                    <a href="{% url 'admin_panel:delete_contact' message.id %}" class="btn btn-sm btn-danger delete-confirm" data-confirm-message="Are you sure you want to delete this message?">
+                                                        <i class="fas fa-trash me-1"></i>Delete
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-user-tie fa-3x text-muted mb-3"></i>
+                                <h4 class="text-muted">No trainer messages</h4>
+                                <p class="text-muted">There are no messages from trainers to students at this time.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

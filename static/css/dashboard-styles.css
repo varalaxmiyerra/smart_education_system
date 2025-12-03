@@ -1,0 +1,349 @@
+/* Dashboard Specific Styles for Smart Education System */
+
+/* Dashboard Header */
+.dashboard-header {
+    background: linear-gradient(135deg, #085c43 0%, #2b2c2c 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 35px;
+    box-shadow: 0 10px 30px rgba(8, 92, 67, 0.3);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-header h1 {
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: white;
+}
+
+.dashboard-header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    transition: var(--transition);
+    border: none;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-12px) scale(1.02);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+}
+
+.stat-card .stat-icon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    border-radius: 50%;
+    font-size: 2.5rem;
+    color: white;
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card .stat-number {
+    font-size: 2.8rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: #085c43;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card .stat-label {
+    font-size: 1.2rem;
+    color: #6c757d;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Chart Containers */
+.chart-container {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    margin-bottom: 35px;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.chart-container:hover {
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+}
+
+.chart-header {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.chart-header h3 {
+    font-weight: 700;
+    color: #085c43;
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+}
+
+.chart-header h3 i {
+    margin-right: 10px;
+}
+
+/* Recent Activity */
+.recent-activity {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.activity-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.activity-item {
+    padding: 15px 0;
+    border-left: 3px solid #085c43;
+    position: relative;
+    padding-left: 25px;
+    margin-left: 15px;
+}
+
+.activity-item:before {
+    content: '';
+    position: absolute;
+    left: -10px;
+    top: 20px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #085c43;
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px #085c43;
+}
+
+.activity-item:first-child {
+    padding-top: 0;
+}
+
+.activity-item:last-child {
+    padding-bottom: 0;
+    border-left: 3px solid transparent;
+}
+
+.activity-time {
+    font-size: 0.85rem;
+    color: #085c43;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.activity-text {
+    margin-bottom: 0;
+    color: #333;
+}
+
+/* Quick Actions */
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.quick-action-card {
+    background: linear-gradient(135deg, #085c43 0%, #2b2c2c 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+    transition: var(--transition);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+.quick-action-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 12px 35px rgba(8, 92, 67, 0.5);
+    z-index: 10;
+}
+
+.quick-action-card i {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    display: block;
+}
+
+.quick-action-card h4 {
+    color: white;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.quick-action-card p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+/* Upcoming Events */
+.upcoming-events {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.event-item {
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.event-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.event-date {
+    font-weight: 700;
+    color: #085c43;
+    margin-bottom: 5px;
+}
+
+.event-title {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.event-description {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 0;
+}
+
+/* Dark Mode Styles */
+body.dark-mode .stat-card {
+    background: #1e1e1e;
+}
+
+body.dark-mode .stat-card .stat-number,
+body.dark-mode .stat-card .stat-label {
+    color: #e0e0e0;
+}
+
+body.dark-mode .chart-container,
+body.dark-mode .recent-activity,
+body.dark-mode .upcoming-events {
+    background: #1e1e1e;
+}
+
+body.dark-mode .activity-text {
+    color: #e0e0e0;
+}
+
+body.dark-mode .event-description {
+    color: #a0a0a0;
+}
+
+body.dark-mode .chart-header {
+    border-color: #333;
+}
+
+body.dark-mode .chart-header h3 {
+    color: #e0e0e0;
+}
+
+body.dark-mode .stat-card .stat-icon {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .stat-card {
+        padding: 20px;
+    }
+    
+    .stat-card .stat-number {
+        font-size: 2rem;
+    }
+    
+    .stat-card .stat-label {
+        font-size: 1rem;
+    }
+    
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+    
+    .dashboard-header {
+        padding: 20px;
+        text-align: center;
+    }
+    
+    .chart-container,
+    .recent-activity,
+    .upcoming-events {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .stats-grid {
+        gap: 10px;
+    }
+    
+    .stat-card {
+        padding: 15px;
+    }
+    
+    .stat-card .stat-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+    }
+    
+    .stat-card .stat-number {
+        font-size: 1.8rem;
+    }
+}

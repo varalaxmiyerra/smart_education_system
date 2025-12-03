@@ -1,0 +1,72 @@
+{% extends 'trainer/base.html' %}
+
+{% block title %}Add Course - Trainer Panel{% endblock %}
+
+{% block page_title %}Add New Course{% endblock %}
+
+{% block content %}
+<style>
+    .material-preview {
+        max-width: 100px;
+        max-height: 100px;
+        margin-top: 10px;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Course Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Course Name *</label>
+                                <input type="text" class="form-control" id="name" name="name" value="{{ name }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="image_url" class="form-label">Image URL (Optional)</label>
+                                <input type="url" class="form-control" id="image_url" name="image_url" value="{{ image_url }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description *</label>
+                                <textarea class="form-control" id="description" name="description" rows="5" required>{{ description }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="materials" class="form-label">Course Materials (Optional)</label>
+                                <input type="file" class="form-control" id="materials" name="materials" multiple>
+                                <div class="form-text">Upload course materials (PDF, DOC, etc.)</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'trainer_panel:courses' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Courses
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Create Course
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

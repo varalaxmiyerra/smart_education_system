@@ -1,0 +1,102 @@
+{% extends 'trainer/base.html' %}
+{% load static %}
+{% load trainer_attendance_extras %}
+
+{% block title %}Class Attendance{% endblock %}
+
+{% block page_title %}Class Attendance{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/attendance.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="attendance-card">
+            <div class="card-header">
+                <h4>Mark Attendance for Your Classes</h4>
+                <p class="text-white">Select date and mark attendance for students in your classes</p>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="date" class="form-label">Select Date</label>
+                            <input type="date" class="form-control attendance-date-picker" id="date" name="date" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save Attendance
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Students Attendance Section -->
+                    <div class="mb-5">
+                        <h5 class="attendance-section-header">Students Attendance</h5>
+                        <div class="table-responsive attendance-table">
+                            <table class="table table-bordered table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Name</th>
+                                        <th>Course</th>
+                                        <th>Present</th>
+                                        <th>Absent</th>
+                                        <th>Late</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in students %}
+                                    <tr>
+                                        <td>{{ student.student_id }}</td>
+                                        <td>{{ student.name }}</td>
+                                        <td>
+                                            <select name="course_{{ student.student_id }}" class="form-select">
+                                                <option value="">Select Course</option>
+                                                {% for course in student_courses|get_item:student.student_id %}
+                                                <option value="{{ course.id }}" {% if student_attendance|get_item:student.student_id and student_attendance|get_item:student.student_id.course_id == course.id %}selected{% endif %}>
+                                                    {{ course.name }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <div class="attendance-radio">
+                                                <input type="radio" name="student_{{ student.student_id }}" value="present" id="present_{{ student.student_id }}"
+                                                       {% if student_attendance|get_item:student.student_id and student_attendance|get_item:student.student_id.status == 'present' %}checked{% endif %}>
+                                                <label for="present_{{ student.student_id }}" class="present">Present</label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="attendance-radio">
+                                                <input type="radio" name="student_{{ student.student_id }}" value="absent" id="absent_{{ student.student_id }}"
+                                                       {% if student_attendance|get_item:student.student_id and student_attendance|get_item:student.student_id.status == 'absent' %}checked{% endif %}>
+                                                <label for="absent_{{ student.student_id }}" class="absent">Absent</label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="attendance-radio">
+                                                <input type="radio" name="student_{{ student.student_id }}" value="late" id="late_{{ student.student_id }}"
+                                                       {% if student_attendance|get_item:student.student_id and student_attendance|get_item:student.student_id.status == 'late' %}checked{% endif %}>
+                                                <label for="late_{{ student.student_id }}" class="late">Late</label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center">No students found in your classes</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

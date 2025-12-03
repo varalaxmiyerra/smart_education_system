@@ -1,0 +1,68 @@
+{% extends 'student/base.html' %}
+{% load static %}
+
+{% block title %}My Attendance{% endblock %}
+
+{% block page_title %}My Attendance Records{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/attendance.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="attendance-card">
+            <div class="card-header">
+                <h4>My Attendance Records</h4>
+                <p class="text-white">View your attendance history across all courses</p>
+            </div>
+            <div class="card-body">
+                <!-- Attendance Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="alert alert-info attendance-filter-form">
+                            <h5>Attendance Summary</h5>
+                            <p>Total Records: {{ attendance_records.count }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Records Table -->
+                <div class="table-responsive attendance-table">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Date</th>
+                                <th>Course</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in attendance_records %}
+                            <tr>
+                                <td>{{ record.date|date:'Y-m-d' }}</td>
+                                <td>{{ record.course|default:"N/A" }}</td>
+                                <td>
+                                    {% if record.status == 'present' %}
+                                    <span class="badge status-badge present">Present</span>
+                                    {% elif record.status == 'absent' %}
+                                    <span class="badge status-badge absent">Absent</span>
+                                    {% else %}
+                                    <span class="badge status-badge late">Late</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center">No attendance records found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

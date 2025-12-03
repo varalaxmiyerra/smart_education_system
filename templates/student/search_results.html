@@ -1,0 +1,159 @@
+{% extends 'student/base.html' %}
+
+{% block title %}Search Results - Student Panel{% endblock %}
+
+{% block page_title %}Search Results{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>
+                    {% if results.query %}
+                        Search Results for "{{ results.query }}"
+                    {% else %}
+                        Available Courses
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if results %}
+                    <!-- Courses Section -->
+                    {% if results.courses %}
+                    <div class="mb-5">
+                        <h4>Courses</h4>
+                        <div class="row">
+                            {% for course in results.courses %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5 class="card-title">{{ course.name }}</h5>
+                                        <p class="card-text">{{ course.description|truncatewords:20 }}</p>
+                                        <p class="text-muted">Instructor: {{ course.trainer.name }}</p>
+                                        {% if not results.query %}
+                                            <!-- For browsing available courses -->
+                                            <a href="#" class="btn btn-success btn-sm enroll-course" data-course-id="{{ course.id }}">Enroll</a>
+                                        {% else %}
+                                            <!-- For search results within enrolled courses -->
+                                            <a href="{% url 'student_panel:courses' %}" class="btn btn-primary btn-sm">View Course</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Materials Section -->
+                    {% if results.materials %}
+                    <div class="mb-5">
+                        <h4>Learning Materials</h4>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Course</th>
+                                        <th>Upload Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for material in results.materials %}
+                                    <tr>
+                                        <td>{{ material.title }}</td>
+                                        <td>{{ material.related_course.name }}</td>
+                                        <td>{{ material.upload_date|date:"M d, Y" }}</td>
+                                        <td>
+                                            <a href="{{ material.file.url }}" class="btn btn-sm btn-primary" target="_blank">Download</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Videos Section -->
+                    {% if results.videos %}
+                    <div class="mb-5">
+                        <h4>Videos</h4>
+                        <div class="row">
+                            {% for video in results.videos %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5 class="card-title">{{ video.title }}</h5>
+                                        <p class="card-text">Course: {{ video.course.name }}</p>
+                                        <a href="{{ video.video_link }}" class="btn btn-primary btn-sm" target="_blank">Watch Video</a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if not results.courses and not results.materials and not results.videos %}
+                    <div class="text-center">
+                        <p>No results found for your search. Try different keywords.</p>
+                    </div>
+                    {% endif %}
+                {% else %}
+                <div class="text-center">
+                    <p>Please enter a search term to find courses, materials, and videos.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enrollment Modal -->
+<div class="modal fade" id="enrollModal" tabindex="-1" aria-labelledby="enrollModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="enrollModalLabel">Confirm Enrollment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to enroll in this course?</p>
+                <p id="courseName"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="confirmEnroll">Enroll</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedCourseId = null;
+    
+    // Handle enroll button clicks
+    document.querySelectorAll('.enroll-course').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            selectedCourseId = this.getAttribute('data-course-id');
+            const courseName = this.closest('.card').querySelector('.card-title').textContent;
+            document.getElementById('courseName').textContent = courseName;
+            new bootstrap.Modal(document.getElementById('enrollModal')).show();
+        });
+    });
+    
+    // Handle confirm enrollment
+    document.getElementById('confirmEnroll').addEventListener('click', function() {
+        if (selectedCourseId) {
+            // In a real implementation, you would make an AJAX call to enroll the student
+            // For now, we'll just show a success message and redirect
+            alert('Enrollment functionality would be implemented here. Redirecting to courses page.');
+            window.location.href = "{% url 'student_panel:courses' %}";
+        }
+    });
+</script>
+{% endblock %}

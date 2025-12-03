@@ -1,0 +1,87 @@
+{% extends 'trainer/base.html' %}
+
+{% block title %}Grade Submission - Trainer Panel{% endblock %}
+
+{% block page_title %}Grade Submission{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Assignment Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Title:</strong> {{ submission.assignment.title }}</p>
+                        <p><strong>Course:</strong> {{ submission.assignment.course.name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Student:</strong> {{ submission.student.name }}</p>
+                        <p><strong>Submission Date:</strong> {{ submission.submitted_at|date:"F d, Y H:i" }}</p>
+                    </div>
+                </div>
+                <p><strong>Description:</strong> {{ submission.assignment.description }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Student Submission</h5>
+            </div>
+            <div class="card-body">
+                {% if submission.submission_file %}
+                <p><strong>Submitted File:</strong> <a href="{{ submission.submission_file.url }}" target="_blank">{{ submission.submission_file.name|slice:"30:" }}{% if submission.submission_file.name|length > 30 %}...{% endif %}</a></p>
+                {% endif %}
+                
+                {% if submission.submission_text %}
+                <p><strong>Submission Text:</strong></p>
+                <div class="border p-3 bg-light">
+                    {{ submission.submission_text|linebreaks }}
+                </div>
+                {% endif %}
+                
+                {% if not submission.submission_file and not submission.submission_text %}
+                <p class="text-muted">No submission content provided.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Grade Submission</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="grade" class="form-label">Grade (0-100)</label>
+                        <input type="number" class="form-control" id="grade" name="grade" min="0" max="100" step="0.1" value="{{ submission.grade|default:'' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="feedback" class="form-label">Feedback</label>
+                        <textarea class="form-control" id="feedback" name="feedback" rows="4">{{ submission.feedback|default:'' }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Grade</button>
+                    <a href="{% url 'trainer_panel:view_submissions' submission.assignment.id %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <a href="{% url 'trainer_panel:view_submissions' submission.assignment.id %}" class="btn btn-secondary">Back to Submissions</a>
+    </div>
+</div>
+{% endblock %}

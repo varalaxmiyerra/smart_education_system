@@ -1,0 +1,146 @@
+{% extends 'trainer/base.html' %}
+
+{% block title %}Search Results - Trainer Panel{% endblock %}
+
+{% block page_title %}Search Results{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Search Results for "{{ results.query }}"</h5>
+                </div>
+                <div class="card-body">
+                    {% if results.query %}
+                        <!-- Students Results -->
+                        <div class="mb-4">
+                            <h6>Students ({{ results.students.count }})</h6>
+                            {% if results.students %}
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Name</th>
+                                                <th>Email</th>
+                                                <th>Enrolled Courses</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for student in results.students %}
+                                            <tr>
+                                                <td>{{ student.student_id }}</td>
+                                                <td>{{ student.name }}</td>
+                                                <td>{{ student.email }}</td>
+                                                <td>
+                                                    {% for course in student.enrolled_courses.all %}
+                                                        <span class="badge bg-secondary">{{ course.name }}</span>
+                                                    {% endfor %}
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p>No students found matching your search.</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Courses Results -->
+                        <div class="mb-4">
+                            <h6>Courses ({{ results.courses.count }})</h6>
+                            {% if results.courses %}
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Description</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for course in results.courses %}
+                                            <tr>
+                                                <td>{{ course.name }}</td>
+                                                <td>{{ course.description|truncatewords:10 }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p>No courses found matching your search.</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Materials Results -->
+                        <div class="mb-4">
+                            <h6>Materials ({{ results.materials.count }})</h6>
+                            {% if results.materials %}
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Title</th>
+                                                <th>Course</th>
+                                                <th>File</th>
+                                                <th>Upload Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for material in results.materials %}
+                                            <tr>
+                                                <td>{{ material.title }}</td>
+                                                <td>{{ material.related_course.name }}</td>
+                                                <td><a href="{{ material.file.url }}" target="_blank">{{ material.file.name|truncatechars:30 }}</a></td>
+                                                <td>{{ material.upload_date|date:"M d, Y" }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p>No materials found matching your search.</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Videos Results -->
+                        <div class="mb-4">
+                            <h6>Videos ({{ results.videos.count }})</h6>
+                            {% if results.videos %}
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Title</th>
+                                                <th>Course</th>
+                                                <th>Link</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for video in results.videos %}
+                                            <tr>
+                                                <td>{{ video.title }}</td>
+                                                <td>{{ video.course.name }}</td>
+                                                <td><a href="{{ video.video_link }}" target="_blank">Watch Video</a></td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p>No videos found matching your search.</p>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <p>Please enter a search term to find results.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

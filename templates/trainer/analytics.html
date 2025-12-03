@@ -1,0 +1,498 @@
+{% extends 'trainer/base.html' %}
+
+{% block title %}Analytics - Trainer Panel{% endblock %}
+
+{% block page_title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    .stat-card {
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 25px;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+    
+    .section-header {
+        border-bottom: 3px solid #085c43;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-weight: 700;
+        color: #ecf0ef;
+    }
+    
+    .progress-stat {
+        margin-bottom: 20px;
+    }
+    
+    .progress-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+    }
+    
+    .progress {
+        height: 10px;
+        border-radius: 5px;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    .bg-primary-custom {
+        background: linear-gradient(135deg, #085c43 0%, #2b2c2c 100%) !important;
+    }
+    
+    .bg-success-custom {
+        background: linear-gradient(120deg, #28a745 0%, #20c997 100%) !important;
+    }
+    
+    .bg-warning-custom {
+        background: linear-gradient(100deg, #ffc107 0%, #fd7e14 100%) !important;
+    }
+    
+    .bg-info-custom {
+        background: linear-gradient(110deg, #17a2b8 0%, #6f42c1 100%) !important;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h3 class="section-header mb-0">Performance Statistics</h3>
+            </div>
+            <div class="card-body">
+                <p class="lead">Your teaching performance metrics.</p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-3">
+                        <div class="card text-white bg-primary-custom mb-3">
+                            <div class="card-header">Total Students</div>
+                            <div class="card-body">
+                                <h5 class="card-title stat-number">{{ total_students }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-success-custom mb-3">
+                            <div class="card-header">Courses</div>
+                            <div class="card-body">
+                                <h5 class="card-title stat-number">{{ total_courses }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-warning-custom mb-3">
+                            <div class="card-header">Materials</div>
+                            <div class="card-body">
+                                <h5 class="card-title stat-number">{{ total_materials }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-info-custom mb-3">
+                            <div class="card-header">Avg. Rating</div>
+                            <div class="card-body">
+                                <h5 class="card-title stat-number">{{ avg_rating }}/5</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-line me-2"></i>Student Enrollment</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">Student enrollment in your courses.</p>
+                <div class="chart-container">
+                    <canvas id="enrollmentChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-bar me-2"></i>Course Performance</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">Course ratings and performance metrics.</p>
+                <div class="chart-container">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5><i class="fas fa-clipboard-list me-2"></i>Course Enrollment Details</h5>
+            </div>
+            <div class="card-body">
+                {% for course in course_enrollments %}
+                <div class="progress-stat">
+                    <div class="progress-label">
+                        <span>{{ course.name }}</span>
+                        <span>{{ course.enrollments }} students</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar course-progress" role="progressbar" data-enrollments="{{ course.enrollments }}" data-total="{{ total_students }}" aria-valuenow="{{ course.enrollments }}" aria-valuemin="0" aria-valuemax="{{ total_students }}"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Add Course Completion Rates Section -->
+        <div class="card stat-card mt-4">
+            <div class="card-header">
+                <h5><i class="fas fa-tasks me-2"></i>Course Completion Rates</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">Completion rates based on student attendance (75%+ attendance considered complete).</p>
+                <div id="completion-rates-container">
+                    <!-- Completion rates will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5><i class="fas fa-graduation-cap me-2"></i>Top Performing Students</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">Highest performing students in your courses.</p>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in top_students %}
+                            <tr>
+                                <td>{{ student.name }}</td>
+                                <td>{{ student.course }}</td>
+                                <td>
+                                    <span class="badge {% if student.letter_grade == 'A+' or student.letter_grade == 'A' or student.letter_grade == 'A-' %}bg-success{% elif student.letter_grade == 'B+' or student.letter_grade == 'B' or student.letter_grade == 'B-' %}bg-warning{% else %}bg-info{% endif %}">{{ student.letter_grade }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3">No student data available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5><i class="fas fa-comments me-2"></i>Performance Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Overall Performance</span>
+                    <span class="fw-bold">{% if avg_rating >= 4.5 %}Excellent{% elif avg_rating >= 3.5 %}Good{% elif avg_rating >= 2.5 %}Average{% else %}Needs Improvement{% endif %}</span>
+                </div>
+                <div class="progress mb-4">
+                    <div class="progress-bar rating-progress" role="progressbar" data-rating="{{ avg_rating }}" aria-valuenow="{{ avg_rating }}" aria-valuemin="0" aria-valuemax="5"></div>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Student Engagement</span>
+                    <span class="fw-bold">{% if total_students >= 50 %}High{% elif total_students >= 20 %}Moderate{% else %}Low{% endif %}</span>
+                </div>
+                <div class="progress mb-4">
+                    <div class="progress-bar engagement-progress" role="progressbar" data-students="{{ total_students }}" aria-valuenow="{{ total_students }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Course Completion</span>
+                    <span class="fw-bold">{% if total_courses >= 5 %}Strong{% elif total_courses >= 3 %}Good{% else %}Developing{% endif %}</span>
+                </div>
+                <div class="progress mb-4">
+                    <div class="progress-bar course-progress-overview" role="progressbar" data-courses="{{ total_courses }}" aria-valuenow="{{ total_courses }}" aria-valuemin="0" aria-valuemax="10"></div>
+                </div>
+                
+                <!-- New metrics -->
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Attendance Rate</span>
+                    <span class="fw-bold" id="attendance-rate-value">{{ attendance_percentage }}%</span>
+                </div>
+                <div class="progress mb-4">
+                    <div class="progress-bar attendance-progress" role="progressbar" data-percentage="{{ attendance_percentage }}" aria-valuenow="{{ attendance_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Assignment Submission Rate</span>
+                    <span class="fw-bold" id="submission-rate-value">{{ submission_rate }}%</span>
+                </div>
+                <div class="progress mb-4">
+                    <div class="progress-bar submission-progress" role="progressbar" data-percentage="{{ submission_rate }}" aria-valuenow="{{ submission_rate }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add a new section for additional statistics -->
+    <div class="col-md-6">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-pie me-2"></i>Additional Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card text-white bg-primary mb-3">
+                            <div class="card-header">Assignments</div>
+                            <div class="card-body">
+                                <h5 class="card-title stat-number">{{ total_assignments }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card text-white bg-success mb-3">
+                            <div class="card-header">Submissions</div>
+                            <div class="card-body">
+                                <h5 class="card-title stat-number">{{ total_submissions }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <div class="card text-white bg-warning mb-3">
+                            <div class="card-header">Attendance Records</div>
+                            <div class="card-body">
+                                <h5 class="card-title stat-number">{{ present_count }}</h5>
+                                <small class="text-white">Present</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card text-white bg-info mb-3">
+                            <div class="card-header">Absent Records</div>
+                            <div class="card-body">
+                                <h5 class="card-title stat-number">{{ absent_count }}</h5>
+                                <small class="text-white">Absent</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Set progress bar widths dynamically
+    document.addEventListener('DOMContentLoaded', function() {
+        // Course enrollment progress bars
+        document.querySelectorAll('.course-progress').forEach(function(bar) {
+            const enrollments = parseInt(bar.dataset.enrollments);
+            const total = parseInt(bar.dataset.total);
+            const percentage = total > 0 ? (enrollments / total) * 100 : 0;
+            bar.style.width = percentage + '%';
+            bar.style.background = 'linear-gradient(90deg, #085c43, #2b2c2c)';
+        });
+        
+        // Rating progress bar
+        document.querySelectorAll('.rating-progress').forEach(function(bar) {
+            const rating = parseFloat(bar.dataset.rating);
+            const percentage = rating * 20; // Convert 0-5 scale to 0-100
+            bar.style.width = percentage + '%';
+            bar.style.background = 'linear-gradient(90deg, #085c43, #2b2c2c)';
+        });
+        
+        // Engagement progress bar
+        document.querySelectorAll('.engagement-progress').forEach(function(bar) {
+            const students = parseInt(bar.dataset.students);
+            let percentage;
+            if (students >= 50) {
+                percentage = 100;
+            } else if (students >= 20) {
+                percentage = 60;
+            } else {
+                percentage = 30;
+            }
+            bar.style.width = percentage + '%';
+            bar.style.background = 'linear-gradient(90deg, #085c43, #2b2c2c)';
+        });
+        
+        // Course progress overview bar
+        document.querySelectorAll('.course-progress-overview').forEach(function(bar) {
+            const courses = parseInt(bar.dataset.courses);
+            let percentage;
+            if (courses >= 5) {
+                percentage = 100;
+            } else if (courses >= 3) {
+                percentage = 60;
+            } else {
+                percentage = 30;
+            }
+            bar.style.width = percentage + '%';
+            bar.style.background = 'linear-gradient(90deg, #085c43, #2b2c2c)';
+        });
+        
+        // Attendance progress bar
+        document.querySelectorAll('.attendance-progress').forEach(function(bar) {
+            const percentage = parseFloat(bar.dataset.percentage);
+            bar.style.width = percentage + '%';
+            bar.style.background = 'linear-gradient(90deg, #085c43, #2b2c2c)';
+        });
+        
+        // Submission progress bar
+        document.querySelectorAll('.submission-progress').forEach(function(bar) {
+            const percentage = parseFloat(bar.dataset.percentage);
+            bar.style.width = percentage + '%';
+            bar.style.background = 'linear-gradient(90deg, #085c43, #2b2c2c)';
+        });
+        
+        // Populate course completion rates
+        const courseNames = JSON.parse('{{ course_names_json|escapejs }}');
+        const completionRates = JSON.parse('{{ course_completion_rates_json|escapejs }}');
+        const completionContainer = document.getElementById('completion-rates-container');
+        
+        if (courseNames.length > 0 && completionRates.length === courseNames.length) {
+            courseNames.forEach((name, index) => {
+                const rate = completionRates[index];
+                const completionStat = document.createElement('div');
+                completionStat.className = 'progress-stat';
+                completionStat.innerHTML = `
+                    <div class="progress-label">
+                        <span>${name}</span>
+                        <span>${rate}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" style="width: ${rate}%; background: linear-gradient(90deg, #085c43, #2b2c2c);" aria-valuenow="${rate}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                `;
+                completionContainer.appendChild(completionStat);
+            });
+        } else {
+            completionContainer.innerHTML = '<p>No completion data available</p>';
+        }
+        
+        // Enrollment Chart
+        var enrollmentCtx = document.getElementById('enrollmentChart').getContext('2d');
+        var enrollmentChart = new Chart(enrollmentCtx, {
+            type: 'line',
+            data: {
+                labels: JSON.parse('{{ course_names_json|escapejs }}'),
+                datasets: [{
+                    label: 'Student Enrollment',
+                    data: JSON.parse('{{ student_counts_json|escapejs }}'),
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Performance Chart
+        var performanceCtx = document.getElementById('performanceChart').getContext('2d');
+        var performanceChart = new Chart(performanceCtx, {
+            type: 'bar',
+            data: {
+                labels: JSON.parse('{{ course_names_json|escapejs }}'),
+                datasets: [{
+                    label: 'Course Ratings',
+                    data: JSON.parse('{{ course_ratings_json|escapejs }}'),
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.8)',
+                        'rgba(54, 162, 235, 0.8)',
+                        'rgba(255, 205, 86, 0.8)',
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(153, 102, 255, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 205, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 5,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

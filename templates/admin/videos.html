@@ -1,0 +1,365 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Videos - Smart Education System{% endblock %}
+
+{% block page_title %}Video Management{% endblock %}
+
+{% block content %}
+<style>
+    .section-header {
+        border-bottom: 3px solid #085c43;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-weight: 700;
+        color: #e9ecef;
+    }
+    
+    .form-control {
+        border-radius: 8px;
+        padding: 12px 15px;
+        border: 1px solid #ced4da;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: #085c43;
+        box-shadow: 0 0 0 0.25rem rgba(8, 92, 67, 0.25);
+    }
+    
+    .form-select {
+        border-radius: 8px;
+        padding: 12px 15px;
+        border: 1px solid #ced4da;
+        transition: all 0.3s ease;
+    }
+    
+    .form-select:focus {
+        border-color: #085c43;
+        box-shadow: 0 0 0 0.25rem rgba(8, 92, 67, 0.25);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #085c43 0%, #2b2c2c 100%);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-danger {
+        background: linear-gradient(135deg, #ff4757, #ff3742);
+        border: none;
+        padding: 8px 15px;
+        border-radius: 30px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+    
+    .btn-sm {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.875rem;
+    }
+    
+    .table-responsive {
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .table-striped > tbody > tr:nth-of-type(odd) {
+        background-color: rgba(8, 92, 67, 0.03);
+    }
+    
+    .table th {
+        background: linear-gradient(to right, #085c43, #1a5c4a);
+        color: white;
+        font-weight: 600;
+        border: none;
+    }
+    
+    .action-buttons .btn {
+        margin-right: 5px;
+        margin-bottom: 5px;
+    }
+    
+    .video-link {
+        color: #085c43;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .video-link:hover {
+        color: #2b2c2c;
+        text-decoration: underline;
+    }
+    
+    .stat-icon {
+        font-size: 3rem;
+        color: #085c43;
+        margin-bottom: 20px;
+    }
+    
+    .nav-tabs .nav-link {
+        border: 1px solid transparent;
+        border-bottom: 3px solid transparent;
+        color: #6c757d;
+        font-weight: 500;
+        padding: 12px 20px;
+    }
+    
+    .nav-tabs .nav-link.active {
+        color: #085c43;
+        background-color: transparent;
+        border-color: transparent;
+        border-bottom: 3px solid #085c43;
+        font-weight: 600;
+    }
+    
+    .nav-tabs .nav-link:hover {
+        border-color: transparent;
+        background-color: rgba(8, 92, 67, 0.05);
+    }
+    
+    .tab-content {
+        padding: 20px 0;
+    }
+    
+    .video-preview {
+        display: inline-block;
+        padding: 5px 10px;
+        background-color: #e9ecef;
+        border-radius: 20px;
+        font-size: 0.85rem;
+    }
+    
+    /* Added styles for video thumbnails */
+    .video-thumbnail {
+        width: 80px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <button id="showVideoForm" class="btn btn-primary mb-3">
+            <i class="fas fa-plus-circle me-2"></i>Add New Video
+        </button>
+        
+        <div id="videoFormContainer" style="display: none;">
+            <div class="card stat-card">
+                <div class="card-header">
+                    <h3 class="section-header mb-0">Add New Video</h3>
+                </div>
+                <div class="card-body">
+                    <!-- Tab navigation -->
+                    <ul class="nav nav-tabs" id="videoTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="link-tab" data-bs-toggle="tab" data-bs-target="#link" type="button" role="tab">Add Video Link</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload" type="button" role="tab">Upload Video</button>
+                        </li>
+                    </ul>
+                    
+                    <!-- Tab content -->
+                    <div class="tab-content" id="videoTabContent">
+                        <!-- Link Tab -->
+                        <div class="tab-pane fade show active" id="link" role="tabpanel">
+                            <form method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <input type="hidden" name="form_type" value="link">
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="title_link" class="form-label">Title</label>
+                                            <input type="text" class="form-control" id="title_link" name="title" required placeholder="Enter video title">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="course_link" class="form-label">Course</label>
+                                            <select class="form-select" id="course_link" name="course" required>
+                                                <option value="">Select a course</option>
+                                                {% for course in courses %}
+                                                    <option value="{{ course.id }}">{{ course.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="mb-3">
+                                            <label for="video_link" class="form-label">Video Link</label>
+                                            <input type="url" class="form-control" id="video_link" name="video_link" placeholder="https://example.com/video" required>
+                                            <div class="form-text">Enter a valid video URL (YouTube, Vimeo, etc.)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="mb-3">
+                                            <label for="thumbnail_link" class="form-label">Thumbnail Image (Optional)</label>
+                                            <input type="file" class="form-control" id="thumbnail_link" name="thumbnail" accept="image/*">
+                                            <div class="form-text">Upload a thumbnail image for this video (JPG, PNG, etc.)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-link me-2"></i>Add Video Link
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <!-- Upload Tab -->
+                        <div class="tab-pane fade" id="upload" role="tabpanel">
+                            <form method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <input type="hidden" name="form_type" value="upload">
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="title_upload" class="form-label">Title</label>
+                                            <input type="text" class="form-control" id="title_upload" name="title" required placeholder="Enter video title">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="course_upload" class="form-label">Course</label>
+                                            <select class="form-select" id="course_upload" name="course" required>
+                                                <option value="">Select a course</option>
+                                                {% for course in courses %}
+                                                    <option value="{{ course.id }}">{{ course.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="mb-3">
+                                            <label for="video_file" class="form-label">Video File</label>
+                                            <input type="file" class="form-control" id="video_file" name="video_file" accept="video/*" required>
+                                            <div class="form-text">Upload a video file (MP4, AVI, MOV, etc.)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="mb-3">
+                                            <label for="thumbnail_upload" class="form-label">Thumbnail Image (Optional)</label>
+                                            <input type="file" class="form-control" id="thumbnail_upload" name="thumbnail" accept="image/*">
+                                            <div class="form-text">Upload a thumbnail image for this video (JPG, PNG, etc.)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-upload me-2"></i>Upload Video
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button type="button" id="hideVideoForm" class="btn btn-secondary mt-2" style="display: none;">Cancel</button>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card stat-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="section-header mb-0">All Videos</h3>
+                <a href="{% url 'admin_panel:export_videos_csv' %}" class="btn btn-success btn-sm">
+                    <i class="fas fa-download me-1"></i>Export CSV
+                </a>
+            </div>
+            <div class="card-body">
+                {% if videos %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Thumbnail</th>
+                                    <th>Title</th>
+                                    <th>Course</th>
+                                    <th>Type</th>
+                                    <th>Preview</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for video in videos %}
+                                    <tr>
+                                        <td>
+                                            {% if video.thumbnail %}
+                                                <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}" class="video-thumbnail">
+                                            {% else %}
+                                                <span class="badge bg-secondary">No Thumbnail</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ video.title }}</td>
+                                        <td>{{ video.course.name }}</td>
+                                        <td>
+                                            {% if video.video_link %}
+                                                <span class="badge bg-primary">Link</span>
+                                            {% else %}
+                                                <span class="badge bg-success">Upload</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if video.video_link %}
+                                                <a href="{{ video.video_link }}" target="_blank" class="video-link">
+                                                    <i class="fas fa-external-link-alt me-1"></i>View Video
+                                                </a>
+                                            {% elif video.video_file %}
+                                                <span class="video-preview">
+                                                    <i class="fas fa-video me-1"></i>Uploaded File
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">No video</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="action-buttons">
+                                            <a href="{% url 'admin_panel:edit_video' video.id %}" class="btn btn-info btn-sm">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'admin_panel:delete_video' video.id %}" class="btn btn-danger btn-sm delete-confirm" data-confirm-message="Are you sure you want to delete this video?">
+                                                <i class="fas fa-trash me-1"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-video fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No videos available</h4>
+                        <p class="text-muted">Add videos using the form above.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

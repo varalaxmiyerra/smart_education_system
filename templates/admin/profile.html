@@ -1,0 +1,68 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Profile - Smart Education System{% endblock %}
+
+{% block page_title %}Admin Profile{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Profile Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <!-- Profile picture with fallback to default -->
+                            {% if profile_picture_url %}
+                                <img id="profileImage" src="{{ profile_picture_url }}" alt="Profile" class="img-fluid rounded-circle profile-img mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                            {% else %}
+                                <img id="profileImage" src="https://res.cloudinary.com/ds3wuvkwo/image/upload/v1757430111/Screenshot_217_dys7md.png" alt="Profile" class="img-fluid rounded-circle profile-img mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                            {% endif %}
+                            <h4>Admin User</h4>
+                            <p class="text-muted">System Administrator</p>
+                            <!-- Removed Change/Upload Profile Picture Button -->
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <h5>Account Details</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Username:</strong></td>
+                                <td>{{ site_settings.username|default:"admin" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>{{ site_settings.email|default:"admin@example.com" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>First Name:</strong></td>
+                                <td>{{ site_settings.first_name|default:"Admin" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Last Name:</strong></td>
+                                <td>{{ site_settings.last_name|default:"User" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Role:</strong></td>
+                                <td>System Administrator</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Last Login:</strong></td>
+                                <td>Today</td>
+                            </tr>
+                        </table>
+                        
+                        <div class="mt-4">
+                            <a href="{% url 'admin_panel:system_settings' %}" class="btn btn-primary">Update Profile</a>
+                            <a href="{% url 'accounts:logout' %}" class="btn btn-outline-secondary">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}View Course - Smart Education System{% endblock %}
+
+{% block page_title %}View Course{% endblock %}
+
+{% block content %}
+<style>
+    .course-detail-card {
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border: none;
+        margin-bottom: 20px;
+    }
+    
+    .course-img {
+        height: 200px;
+        object-fit: cover;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+    }
+    
+    .detail-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 5px;
+    }
+    
+    .detail-value {
+        color: #212529;
+        margin-bottom: 15px;
+    }
+    
+    .material-item {
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+    
+    .student-item {
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+    
+    .card-header {
+        background: linear-gradient(to right, #085c43, #1a5c4a); /* Added green gradient background */
+        color: white;
+    }
+    
+    .card-header h3 {
+        color: white; /* Changed heading color to white */
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card course-detail-card">
+            <div class="card-header">
+                <h3>{{ course.name }}</h3>
+            </div>
+            <div class="card-body">
+                {% if course.image_url %}
+                    <img src="{{ course.image_url }}" class="img-fluid course-img mb-4" alt="{{ course.name }}">
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="detail-label">Course Name</div>
+                        <div class="detail-value">{{ course.name }}</div>
+                        
+                        <div class="detail-label">Description</div>
+                        <div class="detail-value">{{ course.description|linebreaks }}</div>
+                        
+                        <div class="detail-label">Trainer</div>
+                        <div class="detail-value">{{ course.trainer.name }}</div>
+                        
+                        <div class="detail-label">Subject</div>
+                        <div class="detail-value">{{ course.trainer.subject }}</div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="detail-label">Enrolled Students</div>
+                        <div class="detail-value">
+                            {% if course.student_set.all %}
+                                {% for student in course.student_set.all %}
+                                    <div class="student-item">
+                                        <i class="fas fa-user me-2"></i>{{ student.name }} ({{ student.student_id }})
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">No students enrolled</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="detail-label">Materials</div>
+                        <div class="detail-value">
+                            {% if course.material_set.all %}
+                                {% for material in course.material_set.all %}
+                                    <div class="material-item">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <i class="fas fa-file me-2"></i>{{ material.title }}
+                                            </div>
+                                            <div>
+                                                <a href="{{ material.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">No materials available</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{% url 'admin_panel:courses' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Courses
+                    </a>
+                    <a href="{% url 'admin_panel:edit_course' course.id %}" class="btn btn-warning">
+                        <i class="fas fa-edit me-2"></i>Edit Course
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

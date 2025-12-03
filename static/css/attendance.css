@@ -1,0 +1,299 @@
+/* Attendance Page Specific Styles */
+
+/* Main attendance card styling */
+.attendance-card {
+    border-radius: 15px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    border: none;
+    margin-bottom: 25px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+}
+
+.attendance-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+
+.attendance-card .card-header {
+    font-weight: 600;
+    border-bottom: none;
+    background: linear-gradient(to right, #085c43, #1a5c4a);
+    border-radius: 15px 15px 0 0 !important;
+    padding: 20px;
+    color: white;
+}
+
+.attendance-card .card-header h4 {
+    margin-bottom: 0;
+    color: white;
+    font-weight: 600;
+}
+
+.attendance-card .card-body {
+    padding: 25px;
+}
+
+/* Section headers */
+.attendance-section-header {
+    border-bottom: 2px solid #085c43;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    color: #085c43;
+    position: relative;
+}
+
+.attendance-section-header::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: #2b2c2c;
+}
+
+/* Radio button styling */
+.attendance-radio {
+    display: inline-block;
+    margin-right: 15px;
+}
+
+.attendance-radio input[type="radio"] {
+    display: none;
+}
+
+.attendance-radio label {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+}
+
+.attendance-radio input[type="radio"]:checked + label {
+    color: white;
+}
+
+.attendance-radio input[type="radio"]:checked + label.present {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+    border-color: #28a745;
+}
+
+.attendance-radio input[type="radio"]:checked + label.absent {
+    background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);
+    border-color: #dc3545;
+}
+
+.attendance-radio input[type="radio"]:checked + label.late {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+    border-color: #ffc107;
+    color: #212529;
+}
+
+.attendance-radio label:hover {
+    background-color: #f8f9fa;
+    border-color: #085c43;
+}
+
+/* Status badges */
+.status-badge.present {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%) !important;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.status-badge.absent {
+    background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%) !important;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.status-badge.late {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%) !important;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+    color: #212529 !important;
+}
+
+/* Attendance summary cards */
+.attendance-summary-card {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    border: none;
+    margin-bottom: 20px;
+    height: 100%;
+}
+
+.attendance-summary-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.attendance-summary-card .card-body {
+    text-align: center;
+    padding: 20px;
+}
+
+.attendance-summary-number {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.attendance-summary-label {
+    font-size: 1rem;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+/* Present status */
+.attendance-summary-card.present {
+    background: linear-gradient(135deg, #e8f5ee 0%, #d1f0e4 100%);
+    border-left: 4px solid #28a745;
+}
+
+.attendance-summary-number.present {
+    color: #28a745;
+}
+
+/* Absent status */
+.attendance-summary-card.absent {
+    background: linear-gradient(135deg, #fce8eb 0%, #fad1d6 100%);
+    border-left: 4px solid #dc3545;
+}
+
+.attendance-summary-number.absent {
+    color: #dc3545;
+}
+
+/* Late status */
+.attendance-summary-card.late {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    border-left: 4px solid #ffc107;
+}
+
+.attendance-summary-number.late {
+    color: #e0a800;
+}
+
+/* Filter form styling */
+.attendance-filter-form {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+/* Date picker styling */
+.attendance-date-picker {
+    border-radius: 8px;
+    padding: 10px 15px;
+    border: 1px solid #ced4da;
+    transition: all 0.3s ease;
+}
+
+.attendance-date-picker:focus {
+    border-color: #085c43;
+    box-shadow: 0 0 0 0.2rem rgba(8, 92, 67, 0.25);
+}
+
+/* Table enhancements */
+.attendance-table {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.attendance-table thead th {
+    background: linear-gradient(to right, #085c43, #1a5c4a);
+    color: white;
+    font-weight: 600;
+    border: none;
+    padding: 15px;
+}
+
+.attendance-table tbody td {
+    padding: 15px;
+    vertical-align: middle;
+}
+
+.attendance-table tbody tr:nth-of-type(odd) {
+    background-color: rgba(8, 92, 67, 0.03);
+}
+
+.attendance-table tbody tr:hover {
+    background-color: rgba(8, 92, 67, 0.08);
+    transform: scale(1.01);
+    transition: all 0.2s ease;
+}
+
+/* Dark mode support */
+body.dark-mode .attendance-card {
+    background: #1e1e1e;
+}
+
+body.dark-mode .attendance-card .card-header h4 {
+    color: white;
+}
+
+body.dark-mode .attendance-section-header {
+    color: #e0e0e0;
+}
+
+body.dark-mode .attendance-radio label {
+    background-color: #2d2d2d;
+    border-color: #444;
+    color: #e0e0e0;
+}
+
+body.dark-mode .attendance-radio label:hover {
+    background-color: #3d3d3d;
+}
+
+body.dark-mode .attendance-summary-card.present {
+    background: linear-gradient(135deg, #1e3a26 0%, #152a1d 100%);
+}
+
+body.dark-mode .attendance-summary-card.absent {
+    background: linear-gradient(135deg, #3a1e26 0%, #2a151d 100%);
+}
+
+body.dark-mode .attendance-summary-card.late {
+    background: linear-gradient(135deg, #3a331e 0%, #2a2515 100%);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .attendance-card .card-body {
+        padding: 15px;
+    }
+    
+    .attendance-table {
+        font-size: 0.9rem;
+    }
+    
+    .attendance-table thead th,
+    .attendance-table tbody td {
+        padding: 10px;
+    }
+    
+    .attendance-radio label {
+        padding: 6px 15px;
+        font-size: 0.9rem;
+    }
+    
+    .attendance-summary-number {
+        font-size: 1.5rem;
+    }
+}

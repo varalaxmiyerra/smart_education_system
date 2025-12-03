@@ -1,0 +1,147 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Edit Material - Smart Education System{% endblock %}
+
+{% block page_title %}Edit Material{% endblock %}
+
+{% block content %}
+<style>
+    .section-header {
+        border-bottom: 3px solid #085c43;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-weight: 700;
+        color: white;
+    }
+    
+    .form-control {
+        border-radius: 8px;
+        padding: 12px 15px;
+        border: 1px solid #ced4da;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: #085c43;
+        box-shadow: 0 0 0 0.25rem rgba(8, 92, 67, 0.25);
+    }
+    
+    .form-select {
+        border-radius: 8px;
+        padding: 12px 15px;
+        border: 1px solid #ced4da;
+        transition: all 0.3s ease;
+    }
+    
+    .form-select:focus {
+        border-color: #085c43;
+        box-shadow: 0 0 0 0.25rem rgba(8, 92, 67, 0.25);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #085c43 0%, #2b2c2c 100%);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-secondary {
+        background: linear-gradient(135deg, #6c757d, #495057);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-secondary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .material-preview {
+        max-width: 200px;
+        max-height: 200px;
+        margin-top: 10px;
+    }
+    
+    .card-header {
+        background: linear-gradient(to right, #085c43, #1a5c4a);
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h3 class="section-header mb-0">Edit Material</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="current_file" class="form-label">Current File</label>
+                                <div class="alert alert-info">
+                                    <i class="fas fa-file me-2"></i>{{ material.file.name }}
+                                </div>
+                                <a href="{{ material.file.url }}" class="btn btn-primary btn-sm" target="_blank">
+                                    <i class="fas fa-download me-1"></i>Download Current File
+                                </a>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="file" class="form-label">Replace File (Optional)</label>
+                                <input type="file" class="form-control" id="file" name="file">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {% if material.image %}
+                                <div class="mb-3">
+                                    <label class="form-label">Current Image</label>
+                                    <img src="{{ material.image.url }}" alt="{{ material.title }}" class="img-fluid material-preview">
+                                </div>
+                            {% endif %}
+                            
+                            <div class="mb-3">
+                                <label for="image" class="form-label">{% if material.image %}Replace{% else %}Add{% endif %} Image (Optional)</label>
+                                <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="related_course" class="form-label">Related Course</label>
+                                <select class="form-select" id="related_course" name="related_course" required>
+                                    <option value="">Select a course</option>
+                                    {% for course in courses %}
+                                        <option value="{{ course.id }}" {% if course.id == material.related_course.id %}selected{% endif %}>{{ course.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Update Material
+                    </button>
+                    <a href="{% url 'admin_panel:materials' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

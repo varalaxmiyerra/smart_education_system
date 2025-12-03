@@ -1,0 +1,155 @@
+{% extends 'student/base.html' %}
+
+{% block title %}System Settings - Student Panel{% endblock %}
+
+{% block page_title %}System Settings{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Account Settings</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="studentName" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="studentName" value="{{ student.name }}" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="studentId" class="form-label">Student ID</label>
+                                <input type="text" class="form-control" id="studentId" value="{{ student.student_id }}" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="themeSelect" class="form-label">Theme</label>
+                                <select class="form-select" id="themeSelect" name="theme">
+                                    <option value="light">Light</option>
+                                    <option value="dark">Dark</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <!-- Empty column for spacing -->
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="photo" class="form-label">Profile Photo</label>
+                                <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                                {% if student.photo %}
+                                    <div class="mt-2">
+                                        <img src="{{ student.photo.url }}" alt="Current Photo" class="img-thumbnail" style="max-width: 150px; max-height: 150px;">
+                                        <p class="text-muted mt-1">Current profile photo</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notificationsToggle" class="form-label">Email Notifications</label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="notificationsToggle" name="notifications" checked>
+                            <label class="form-check-label" for="notificationsToggle">Receive email notifications</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="assignmentReminders" class="form-label">Assignment Reminders</label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="assignmentReminders" name="assignment_reminders" checked>
+                            <label class="form-check-label" for="assignmentReminders">Send reminders for upcoming assignments</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="sessionReminders" class="form-label">Live Session Reminders</label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="sessionReminders" name="session_reminders" checked>
+                            <label class="form-check-label" for="sessionReminders">Send reminders for upcoming live sessions</label>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" name="update_account" value="1">
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Privacy Settings</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="profileVisibility" class="form-label">Profile Visibility</label>
+                        <select class="form-select" id="profileVisibility" name="profile_visibility">
+                            <option value="public">Public</option>
+                            <option value="students">Students Only</option>
+                            <option value="instructors">Instructors Only</option>
+                            <option value="private">Private</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="activityVisibility" class="form-label">Activity Visibility</label>
+                        <select class="form-select" id="activityVisibility" name="activity_visibility">
+                            <option value="public">Public</option>
+                            <option value="students">Students Only</option>
+                            <option value="instructors">Instructors Only</option>
+                            <option value="private">Private</option>
+                        </select>
+                    </div>
+                    
+                    <input type="hidden" name="update_privacy" value="1">
+                    <button type="submit" class="btn btn-primary">Save Privacy Settings</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>System Information</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <strong>System Version:</strong> Smart Education System v2.1.0
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Last Updated:</strong> November 10, 2025
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Server Status:</strong> <span class="badge bg-success">Online</span>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Storage Used:</strong> 2.4 GB of 5 GB
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add other JavaScript functionality here if needed
+</script>
+{% endblock %}

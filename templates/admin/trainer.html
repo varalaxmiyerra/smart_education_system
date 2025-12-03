@@ -1,0 +1,136 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Trainers - Smart Education System{% endblock %}
+
+{% block page_title %}Trainer Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <button id="showTrainerForm" class="btn btn-primary mb-3">
+            <i class="fas fa-plus-circle me-2"></i>Add New Trainer
+        </button>
+        
+        <div id="trainerFormContainer" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Add New Trainer</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="photo" class="form-label">Profile Photo</label>
+                                    <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="trainer_id" class="form-label">Trainer ID</label>
+                                    <input type="text" class="form-control" id="trainer_id" name="trainer_id" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="password" name="password" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Name</label>
+                                    <input type="text" class="form-control" id="name" name="name" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email" name="email" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="subject" class="form-label">Subject</label>
+                                    <input type="text" class="form-control" id="subject" name="subject" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="experience" class="form-label">Experience</label>
+                                    <textarea class="form-control" id="experience" name="experience" rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Trainer</button>
+                        <button type="button" id="hideTrainerForm" class="btn btn-secondary">Cancel</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>All Trainers</h5>
+                <a href="{% url 'admin_panel:export_trainers_csv' %}" class="btn btn-success btn-sm">
+                    <i class="fas fa-download me-1"></i>Export CSV
+                </a>
+            </div>
+            <div class="card-body">
+                {% if trainers %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Profile Photo</th>
+                                    <th>Trainer ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Subject</th>
+                                    <th>Experience</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for trainer in trainers %}
+                                    <tr>
+                                        <td>
+                                            {% if trainer.photo %}
+                                                <img src="{{ trainer.photo.url }}" alt="{{ trainer.name }}" class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;">
+                                            {% else %}
+                                                <span class="badge bg-secondary">No photo</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ trainer.trainer_id }}</td>
+                                        <td>{{ trainer.name }}</td>
+                                        <td>{{ trainer.email }}</td>
+                                        <td>{{ trainer.subject }}</td>
+                                        <td>{{ trainer.experience|truncatewords:10 }}</td>
+                                        <td>
+                                            <a href="{% url 'admin_panel:edit_trainer' trainer.id %}" class="btn btn-sm btn-primary">Edit</a>
+                                            <a href="{% url 'admin_panel:delete_trainer' trainer.id %}" class="btn btn-sm btn-danger delete-confirm" data-confirm-message="Are you sure you want to delete this trainer?">Delete</a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p>No trainers found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

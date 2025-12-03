@@ -1,0 +1,9 @@
+Material Details:
+
+Name: Python Loops Tutorial
+ID: MAT002
+Type: Video
+Course: Python Fundamentals
+Size: 45 MB
+Upload Date: 2023-10-12
+Status: Active

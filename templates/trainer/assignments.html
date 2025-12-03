@@ -1,0 +1,226 @@
+{% extends 'trainer/base.html' %}
+
+{% block title %}Assignments - Trainer Panel{% endblock %}
+
+{% block page_title %}Assignment Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Course Assignments</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <p>Create and manage assignments for your students.</p>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createAssignmentModal">Create Assignment</button>
+                </div>
+                
+                <div class="row">
+                    {% for assignment in assignments %}
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ assignment.title }}</h5>
+                                <p class="card-text">{{ assignment.description|truncatewords:20 }}</p>
+                                <p class="text-muted">Course: {{ assignment.course.name }}</p>
+                                <p class="text-muted">Due: {{ assignment.due_date|date:"F d, Y" }}</p>
+                                {% if assignment.file %}
+                                <p class="text-muted">File: <a href="{{ assignment.file.url }}" target="_blank">{{ assignment.file.name|slice:"20:" }}{% if assignment.file.name|length > 20 %}...{% endif %}</a></p>
+                                {% endif %}
+                                <div class="d-flex justify-content-between">
+                                    {% with submission_count=assignment.assignmentsubmission_set.count %}
+                                    <a href="{% url 'trainer_panel:view_submissions' assignment.id %}" class="btn btn-primary">View Submissions ({{ submission_count }})</a>
+                                    {% endwith %}
+                                    <div>
+                                        <button class="btn btn-outline-primary view-assignment-btn" 
+                                                data-id="{{ assignment.id }}"
+                                                data-title="{{ assignment.title }}"
+                                                data-description="{{ assignment.description }}"
+                                                data-course="{{ assignment.course.id }}"
+                                                data-due="{{ assignment.due_date|date:'Y-m-d' }}"
+                                                data-file="{% if assignment.file %}{{ assignment.file.url }}{% endif %}"
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#viewAssignmentModal">View</button>
+                                        <button class="btn btn-outline-secondary edit-assignment-btn" 
+                                                data-id="{{ assignment.id }}"
+                                                data-title="{{ assignment.title }}"
+                                                data-description="{{ assignment.description }}"
+                                                data-course="{{ assignment.course.id }}"
+                                                data-due="{{ assignment.due_date|date:'Y-m-d' }}"
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#editAssignmentModal">Edit</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No assignments created yet</h4>
+                            <p class="lead text-muted">Create your first assignment using the button above.</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Assignment Modal -->
+<div class="modal fade" id="createAssignmentModal" tabindex="-1" aria-labelledby="createAssignmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createAssignmentModalLabel">Create New Assignment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="assignmentTitle" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="assignmentTitle" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="assignmentCourse" class="form-label">Course</label>
+                        <select class="form-select" id="assignmentCourse" name="course" required>
+                            <option value="">Select a course</option>
+                            {% for course in courses %}
+                            <option value="{{ course.id }}">{{ course.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="assignmentDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="assignmentDescription" name="description" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="assignmentDueDate" class="form-label">Due Date</label>
+                        <input type="date" class="form-control" id="assignmentDueDate" name="due_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="assignmentFile" class="form-label">Assignment File (Optional)</label>
+                        <input type="file" class="form-control" id="assignmentFile" name="file" accept=".pdf,.doc,.docx,.txt,.zip">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- View Assignment Modal -->
+<div class="modal fade" id="viewAssignmentModal" tabindex="-1" aria-labelledby="viewAssignmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewAssignmentModalLabel">View Assignment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h5 id="viewAssignmentTitle"></h5>
+                <p id="viewAssignmentDescription"></p>
+                <p><strong>Course:</strong> <span id="viewAssignmentCourse"></span></p>
+                <p><strong>Due Date:</strong> <span id="viewAssignmentDue"></span></p>
+                <p id="viewAssignmentFileContainer"><strong>File:</strong> <a id="viewAssignmentFile" href="#" target="_blank"></a></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Assignment Modal -->
+<div class="modal fade" id="editAssignmentModal" tabindex="-1" aria-labelledby="editAssignmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editAssignmentModalLabel">Edit Assignment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" id="editAssignmentId" name="assignment_id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="editAssignmentTitle" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="editAssignmentTitle" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editAssignmentCourse" class="form-label">Course</label>
+                        <select class="form-select" id="editAssignmentCourse" name="course" required>
+                            <option value="">Select a course</option>
+                            {% for course in courses %}
+                            <option value="{{ course.id }}">{{ course.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editAssignmentDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="editAssignmentDescription" name="description" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editAssignmentDueDate" class="form-label">Due Date</label>
+                        <input type="date" class="form-control" id="editAssignmentDueDate" name="due_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editAssignmentFile" class="form-label">Assignment File (Optional)</label>
+                        <input type="file" class="form-control" id="editAssignmentFile" name="file" accept=".pdf,.doc,.docx,.txt,.zip">
+                        <small class="text-muted">Leave blank to keep the current file</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // View Assignment Modal
+    document.querySelectorAll('.view-assignment-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            document.getElementById('viewAssignmentTitle').textContent = this.dataset.title;
+            document.getElementById('viewAssignmentDescription').textContent = this.dataset.description;
+            document.getElementById('viewAssignmentCourse').textContent = this.dataset.course;
+            document.getElementById('viewAssignmentDue').textContent = this.dataset.due;
+            
+            const fileUrl = this.dataset.file;
+            const fileContainer = document.getElementById('viewAssignmentFileContainer');
+            const fileLink = document.getElementById('viewAssignmentFile');
+            
+            if (fileUrl) {
+                fileLink.href = fileUrl;
+                fileLink.textContent = fileUrl.split('/').pop();
+                fileContainer.style.display = 'block';
+            } else {
+                fileContainer.style.display = 'none';
+            }
+        });
+    });
+
+    // Edit Assignment Modal
+    document.querySelectorAll('.edit-assignment-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            document.getElementById('editAssignmentId').value = this.dataset.id;
+            document.getElementById('editAssignmentTitle').value = this.dataset.title;
+            document.getElementById('editAssignmentDescription').value = this.dataset.description;
+            document.getElementById('editAssignmentCourse').value = this.dataset.course;
+            document.getElementById('editAssignmentDueDate').value = this.dataset.due;
+        });
+    });
+</script>
+{% endblock %}

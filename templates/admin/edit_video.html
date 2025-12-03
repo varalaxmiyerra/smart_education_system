@@ -1,0 +1,160 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Edit Video - Smart Education System{% endblock %}
+
+{% block page_title %}Edit Video{% endblock %}
+
+{% block content %}
+<style>
+    .section-header {
+        border-bottom: 3px solid #085c43;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-weight: 700;
+        color: #ebf1f0;
+    }
+    
+    .form-control {
+        border-radius: 8px;
+        padding: 12px 15px;
+        border: 1px solid #ced4da;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: #085c43;
+        box-shadow: 0 0 0 0.25rem rgba(8, 92, 67, 0.25);
+    }
+    
+    .form-select {
+        border-radius: 8px;
+        padding: 12px 15px;
+        border: 1px solid #ced4da;
+        transition: all 0.3s ease;
+    }
+    
+    .form-select:focus {
+        border-color: #085c43;
+        box-shadow: 0 0 0 0.25rem rgba(8, 92, 67, 0.25);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #085c43 0%, #2b2c2c 100%);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-secondary {
+        background: linear-gradient(135deg, #6c757d, #495057);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-secondary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .video-preview {
+        max-width: 200px;
+        max-height: 200px;
+        margin-top: 10px;
+    }
+    
+    .card-header {
+        background: linear-gradient(to right, #085c43, #1a5c4a);
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h3 class="section-header mb-0">Edit Video</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Title</label>
+                                <input type="text" class="form-control" id="title" name="title" value="{{ video.title }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="course" class="form-label">Course</label>
+                                <select class="form-select" id="course" name="course" required>
+                                    <option value="">Select a course</option>
+                                    {% for course in courses %}
+                                        <option value="{{ course.id }}" {% if course.id == video.course.id %}selected{% endif %}>{{ course.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="thumbnail" class="form-label">Thumbnail Image (Optional)</label>
+                                <input type="file" class="form-control" id="thumbnail" name="thumbnail" accept="image/*">
+                                <div class="form-text">Upload a new thumbnail image to replace the current one (JPG, PNG, etc.)</div>
+                                
+                                {% if video.thumbnail %}
+                                    <div class="mt-2">
+                                        <label class="form-label">Current Thumbnail:</label>
+                                        <br>
+                                        <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}" class="video-preview">
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label">Video Type:</label>
+                                <br>
+                                {% if video.video_link %}
+                                    <span class="badge bg-primary">Link Video</span>
+                                    <div class="mt-2">
+                                        <label class="form-label">Video Link:</label>
+                                        <a href="{{ video.video_link }}" target="_blank">{{ video.video_link }}</a>
+                                    </div>
+                                {% else %}
+                                    <span class="badge bg-success">Uploaded Video</span>
+                                    <div class="mt-2">
+                                        <label class="form-label">Video File:</label>
+                                        <a href="{{ video.video_file.url }}" target="_blank">{{ video.video_file.name }}</a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                    <a href="{% url 'admin_panel:videos' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Videos
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends 'trainer/base.html' %}
+
+{% block title %}Assignment Submissions - Trainer Panel{% endblock %}
+
+{% block page_title %}Submissions for "{{ assignment.title }}"{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Assignment Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Title:</strong> {{ assignment.title }}</p>
+                        <p><strong>Course:</strong> {{ assignment.course.name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Due Date:</strong> {{ assignment.due_date|date:"F d, Y" }}</p>
+                        <p><strong>Description:</strong> {{ assignment.description }}</p>
+                    </div>
+                </div>
+                {% if assignment.file %}
+                <p><strong>Assignment File:</strong> <a href="{{ assignment.file.url }}" target="_blank">{{ assignment.file.name|slice:"20:" }}{% if assignment.file.name|length > 20 %}...{% endif %}</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Submission Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card text-white bg-primary mb-3">
+                            <div class="card-header">Total Submissions</div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ total_submissions }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-white bg-success mb-3">
+                            <div class="card-header">Graded</div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ graded_submissions }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-white bg-warning mb-3">
+                            <div class="card-header">Pending</div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ ungraded_submissions }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Student Submissions</h5>
+            </div>
+            <div class="card-body">
+                {% if submissions %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Submission Date</th>
+                                <th>File</th>
+                                <th>Text</th>
+                                <th>Grade</th>
+                                <th>Feedback</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for submission in submissions %}
+                            <tr>
+                                <td>{{ submission.student.name }}</td>
+                                <td>{{ submission.submitted_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    {% if submission.submission_file %}
+                                    <a href="{{ submission.submission_file.url }}" target="_blank">Download</a>
+                                    {% else %}
+                                    No file
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if submission.submission_text %}
+                                    {{ submission.submission_text|truncatewords:10 }}
+                                    {% else %}
+                                    No text
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if submission.grade %}
+                                    <span class="badge bg-success">{{ submission.grade }}</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">Not graded</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if submission.feedback %}
+                                    {{ submission.feedback|truncatewords:5 }}
+                                    {% else %}
+                                    No feedback
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'trainer_panel:grade_submission' submission.id %}" class="btn btn-sm btn-primary">Grade</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No submissions yet</h4>
+                    <p class="lead text-muted">Students have not submitted this assignment yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <a href="{% url 'trainer_panel:assignments' %}" class="btn btn-secondary">Back to Assignments</a>
+    </div>
+</div>
+{% endblock %}

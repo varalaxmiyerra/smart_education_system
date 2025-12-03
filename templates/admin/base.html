@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Education System{% endblock %}</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link href="/static/css/admin.css" rel="stylesheet">
+    <!-- Global Styles CSS -->
+    <link href="/static/css/global-styles.css" rel="stylesheet">
+    <!-- Responsive Utilities CSS -->
+    <link href="/static/css/responsive-utils.css" rel="stylesheet">
+    <!-- Animations CSS -->
+    <link href="/static/css/animations.css" rel="stylesheet">
+    <!-- Form Styles CSS -->
+    <link href="/static/css/form-styles.css" rel="stylesheet">
+    <!-- Dashboard Styles CSS -->
+    <link href="/static/css/dashboard-styles.css" rel="stylesheet">
+    <!-- Attendance Styles CSS -->
+    <link href="/static/css/attendance.css" rel="stylesheet">
+    <!-- Dark Theme CSS -->
+    <link href="/static/css/dark-theme.css" rel="stylesheet" id="dark-theme-css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            overflow-x: hidden;
+            padding-top: 56px; /* Height of navbar */
+        }
+        .sidebar {
+            height: calc(100vh - 56px); /* Full height minus navbar */
+            position: fixed;
+            top: 56px; /* Below navbar */
+            left: 0;
+            width: 250px;
+            background: linear-gradient(135deg, #085c43 0%, #0a4a3a 100%);
+            transition: all 0.3s;
+            z-index: 1000;
+            overflow-y: auto;
+            font-size: 1.1rem; /* Increased font size for sidebar */
+            box-shadow: 0 0 25px rgba(4, 99, 62, 0.3);
+        }
+        .sidebar.collapsed {
+            width: 70px;
+        }
+        .sidebar.collapsed .nav-link span {
+            display: none;
+        }
+        .sidebar.collapsed .nav-link i {
+            margin-right: 0;
+        }
+        .components {
+            padding: 20px 0;
+        }
+        .nav-link {
+            color: rgba(250, 248, 248, 0.7);
+            padding: 12px 20px; /* Increased padding for better touch targets */
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 1.1rem; /* Increased font size for nav links */
+            margin: 5px 10px;
+            border-radius: 8px;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #fff;
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        .nav-link:hover {
+            transform: translateX(5px);
+        }
+        .nav-link.active {
+            border-left: 4px solid #ffd700;
+        }
+        .nav-link i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.2rem; /* Slightly larger icons */
+        }
+        .nav-link svg {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            fill: rgba(250, 248, 248, 0.7);
+        }
+        .nav-link:hover svg, .nav-link.active svg {
+            fill: #fff;
+        }
+        .main-content {
+            margin-left: 250px;
+            transition: all 0.3s;
+            padding: 20px;
+        }
+        .main-content.expanded {
+            margin-left: 70px;
+        }
+        .navbar {
+            background: linear-gradient(90deg, #085c43, #2b2c2c);
+            z-index: 1030;
+            box-shadow: 0 2px 10px rgba(0,0,0,.2);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-size: 1.4rem; /* Larger brand text */
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .search-form {
+            display: flex;
+            align-items: center;
+        }
+        .search-form .form-control {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        .search-form .btn {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            padding: 20px 0;
+            margin-top: 40px;
+        }
+        .page-title {
+            border-bottom: 2px solid #085c43;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            color: #085c43;
+            position: relative;
+        }
+        .page-title:after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 80px;
+            height: 2px;
+            background: #2b2c2c;
+        }
+        
+        /* Custom SVG Icons */
+        .icon-dashboard { width: 20px; height: 20px; }
+        .icon-trainers { width: 20px; height: 20px; }
+        .icon-students { width: 20px; height: 20px; }
+        .icon-courses { width: 20px; height: 20px; }
+        .icon-analytics { width: 20px; height: 20px; }
+        .icon-materials { width: 20px; height: 20px; }
+        .icon-videos { width: 20px; height: 20px; }
+        .icon-about { width: 20px; height: 20px; }
+        .icon-contact { width: 20px; height: 20px; }
+        .icon-notifications { width: 20px; height: 20px; }
+        .icon-settings { width: 20px; height: 20px; }
+        
+        /* Sidebar toggle button */
+        #sidebarToggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            transition: all 0.3s ease;
+        }
+        
+        #sidebarToggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+        
+        /* New styles for enhanced about page */
+        .mission-vision-card {
+            border-left: 4px solid #085c43;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .mission-vision-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-card {
+            border-top: 3px solid #085c43;
+            background: linear-gradient(to bottom, #ffffff, #f8f9fa);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            color: #085c43;
+            margin-right: 10px;
+        }
+
+        .team-card {
+            background: linear-gradient(135deg, #085c43 0%, #2b2c2c 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .role-card {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            border: none;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .role-header {
+            background: linear-gradient(to right, #085c43, #1a5c4a);
+            color: white;
+            padding: 15px;
+        }
+
+        .section-title {
+            position: relative;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #085c43;
+            font-weight: 600;
+            color: #085c43;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100px;
+            height: 2px;
+            background: #2b2c2c;
+        }
+
+        .stat-box {
+            padding: 20px;
+            border-radius: 10px;
+            background: linear-gradient(to bottom, #ffffff, #f8f9fa);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-weight: 700;
+            margin-bottom: 5px;
+            font-size: 2rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #6c757d;
+        }
+
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            padding: 10px 15px;
+            border: 1px solid #ced4da;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #085c43 0%, #2b2c2c 100%);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .practice-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            border: none;
+            margin-bottom: 20px;
+        }
+        
+        .practice-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Activity feed styling */
+        .activity-feed .feed-item {
+            padding: 15px 0;
+            border-left: 2px solid #085c43;
+            position: relative;
+            padding-left: 25px;
+            margin-left: 10px;
+        }
+
+        .activity-feed .feed-item:before {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #085c43;
+        }
+
+        .feed-date {
+            font-size: 0.8rem;
+            color: #085c43;
+            font-weight: 600;
+        }
+
+        .feed-text {
+            margin-top: 5px;
+            color: #333;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand me-4" href="{% url 'admin_panel:dashboard' %}">Smart Education System</a>
+            
+            <button type="button" id="sidebarToggle" class="btn btn-outline-light me-3">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <form class="d-flex me-auto" method="GET" action="{% url 'admin_panel:search_results' %}">
+                <input class="form-control me-2" type="search" name="q" placeholder="Search students, trainers, courses..." aria-label="Search">
+                <button class="btn btn-outline-light" type="submit">Search</button>
+            </form>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" 
+                    aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" 
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            <!-- Profile picture in navbar -->
+                            <img src="https://res.cloudinary.com/ds3wuvkwo/image/upload/v1757430111/Screenshot_217_dys7md.png" 
+                                 alt="Admin" class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover; margin-right: 10px;">
+                            Admin
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="{% url 'admin_panel:profile' %}"><i class="fas fa-user me-2"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'admin_panel:system_settings' %}"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <!-- End Navbar -->
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <ul class="list-unstyled components">
+            <li class="sidebar-heading">Main Navigation</li>
+            <li>
+                <a href="{% url 'admin_panel:dashboard' %}" class="nav-link">
+                    <!-- Dashboard Icon -->
+                    <svg class="icon-dashboard" viewBox="0 0 24 24">
+                        <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8v-10h-8v10zm0-18v6h8V3h-8z"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admin_panel:trainer_page' %}" class="nav-link">
+                    <!-- Trainers Icon -->
+                    <svg class="icon-trainers" viewBox="0 0 24 24">
+                        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                    </svg>
+                    <span>Trainers</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admin_panel:student_page' %}" class="nav-link">
+                    <!-- Students Icon -->
+                    <svg class="icon-students" viewBox="0 0 24 24">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                    <span>Students</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admin_panel:courses' %}" class="nav-link">
+                    <!-- Courses Icon -->
+                    <svg class="icon-courses" viewBox="0 0 24 24">
+                        <path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>
+                    </svg>
+                    <span>Courses</span>
+                </a>
+            </li>
+            <li class="sidebar-heading">Analytics & Content</li>
+            <li>
+                <a href="{% url 'admin_panel:analytics' %}" class="nav-link">
+                    <!-- Analytics Icon -->
+                    <svg class="icon-analytics" viewBox="0 0 24 24">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                    </svg>
+                    <span>Analytics</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admin_panel:attendance' %}" class="nav-link">
+                    <!-- Attendance Icon -->
+                    <svg class="icon-analytics" viewBox="0 0 24 24">
+                        <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                    </svg>
+                    <span>Attendance</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admin_panel:materials' %}" class="nav-link">
+                    <!-- Materials Icon -->
+                    <svg class="icon-materials" viewBox="0 0 24 24">
+                        <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                    </svg>
+                    <span>Materials</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admin_panel:videos' %}" class="nav-link">
+                    <!-- Videos Icon -->
+                    <svg class="icon-videos" viewBox="0 0 24 24">
+                        <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+                    </svg>
+                    <span>Videos</span>
+                </a>
+            </li>
+            <li class="sidebar-heading">System</li>
+            <li>
+                <a href="{% url 'admin_panel:about' %}" class="nav-link">
+                    <!-- About Icon -->
+                    <svg class="icon-about" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
+                    </svg>
+                    <span>About</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admin_panel:contact' %}" class="nav-link">
+                    <!-- Contact Icon -->
+                    <svg class="icon-contact" viewBox="0 0 24 24">
+                        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                    </svg>
+                    <span>Contact Info</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admin_panel:notifications' %}" class="nav-link">
+                    <!-- Notifications Icon -->
+                    <svg class="icon-notifications" viewBox="0 0 24 24">
+                        <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                    </svg>
+                    <span>Notifications</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admin_panel:system_settings' %}" class="nav-link">
+                    <!-- Settings Icon -->
+                    <svg class="icon-settings" viewBox="0 0 24 24">
+                        <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59-.24-1.13-.56-1.62-.94l-2.39.96c-.22.08-.47 0-.59-.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                    </svg>
+                    <span>System Settings</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <!-- End Sidebar -->
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="container-fluid">
+            <h2 class="page-title">{% block page_title %}Dashboard{% endblock %}</h2>
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}
+            <!-- Default content will be replaced by child templates -->
+            {% endblock %}
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer mt-auto py-3">
+            <div class="container text-center">
+                <span class="text-muted">© 2025 Smart Education System. All rights reserved.</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Font Awesome -->
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <!-- Custom JS -->
+    <script src="/static/js/global-scripts.js"></script>
+    <script>
+        // Toggle sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            // Apply theme on page load
+            const isDarkMode = localStorage.getItem('theme') === 'dark';
+            
+            if (isDarkMode) {
+                document.documentElement.classList.add('dark-mode');
+                document.body.classList.add('dark-mode');
+            }
+            
+            // Add event listener to theme toggle in settings page
+            const themeSelect = document.querySelector('select[name="theme"]');
+            if (themeSelect) {
+                // Set the initial value of the select based on localStorage
+                themeSelect.value = localStorage.getItem('theme') || 'light';
+                
+                themeSelect.addEventListener('change', function() {
+                    const selectedTheme = this.value;
+                    localStorage.setItem('theme', selectedTheme);
+                    
+                    if (selectedTheme === 'dark') {
+                        document.documentElement.classList.add('dark-mode');
+                        document.body.classList.add('dark-mode');
+                    } else {
+                        document.documentElement.classList.remove('dark-mode');
+                        document.body.classList.remove('dark-mode');
+                    }
+                });
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

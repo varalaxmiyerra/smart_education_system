@@ -1,0 +1,306 @@
+{% extends 'trainer/base.html' %}
+
+{% block title %}Videos - Trainer Panel{% endblock %}
+
+{% block page_title %}Video Lectures{% endblock %}
+
+{% block content %}
+<style>
+    .section-header {
+        border-bottom: 3px solid #085c43;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-weight: 700;
+        color: #085c43;
+    }
+    
+    .stat-card {
+        border-radius: 15px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border: none;
+        margin-bottom: 25px;
+        background: white;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-header {
+        background: linear-gradient(to right, #085c43, #1a5c4a);
+        color: white;
+        font-weight: 600;
+        border: none;
+        border-radius: 15px 15px 0 0 !important;
+        padding: 20px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #089453 0%, #085c43 100%);
+        border: none;
+        border-radius: 30px;
+        padding: 10px 20px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .video-thumbnail {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 10px 10px 0 0;
+        border-bottom: 3px solid #085c43;
+    }
+    
+    .video-card {
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 25px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+    }
+    
+    .video-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .video-card .card-body {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .video-card .card-title {
+        font-weight: 700;
+        color: #085c43;
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+    }
+    
+    .video-card .card-text {
+        color: #4a5568;
+        margin-bottom: 15px;
+        flex-grow: 1;
+        font-size: 0.9rem;
+    }
+    
+    .btn-sm {
+        border-radius: 20px;
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin: 0 3px;
+    }
+    
+    .btn-sm:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+    
+    .btn-outline-secondary {
+        border: 2px solid #6c757d;
+        color: #6c757d;
+    }
+    
+    .btn-outline-secondary:hover {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        border-color: #6c757d;
+        color: white;
+    }
+    
+    .video-thumbnail.bg-light {
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f0f4f2 0%, #e1e8e4 100%) !important;
+        border-radius: 10px 10px 0 0;
+    }
+    
+    .video-thumbnail.bg-light i {
+        color: #085c43;
+        font-size: 2.5rem;
+    }
+    
+    .modal-content {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .modal-header {
+        background: linear-gradient(to right, #085c43, #1a5c4a);
+        color: white;
+        border-radius: 15px 15px 0 0 !important;
+        padding: 15px 20px;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 10px;
+        padding: 10px 15px;
+        border: 1px solid #ced4da;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #085c43;
+        box-shadow: 0 0 0 0.25rem rgba(8, 92, 67, 0.25);
+    }
+    
+    .form-text {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    
+    /* Dark mode support */
+    body.dark-mode .stat-card {
+        background: #1e1e1e;
+    }
+    
+    body.dark-mode .video-card {
+        background: #1e1e1e;
+    }
+    
+    body.dark-mode .video-card .card-title {
+        color: #e0e0e0;
+    }
+    
+    body.dark-mode .video-card .card-text {
+        color: #a0a0a0;
+    }
+    
+    body.dark-mode .video-thumbnail.bg-light {
+        background: linear-gradient(135deg, #2d2d2d 0%, #3d3d3d 100%) !important;
+    }
+    
+    body.dark-mode .video-thumbnail.bg-light i {
+        color: #e0e0e0;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5 class="mb-0">Video Content</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <p class="mb-0">Manage video lectures for your courses.</p>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addVideoModal">
+                        <i class="fas fa-plus-circle me-2"></i>Add Video
+                    </button>
+                </div>
+                
+                {% if videos %}
+                    <div class="row">
+                        {% for video in videos %}
+                            <div class="col-md-4 mb-4">
+                                <div class="card video-card h-100">
+                                    {% if video.thumbnail %}
+                                        <img src="{{ video.thumbnail.url }}" class="card-img-top video-thumbnail" alt="{{ video.title }}">
+                                    {% else %}
+                                        <div class="video-thumbnail bg-light d-flex align-items-center justify-content-center">
+                                            <i class="fas fa-video"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="card-body d-flex flex-column">
+                                        <h5 class="card-title">{{ video.title }}</h5>
+                                        <p class="card-text text-muted">{{ video.course.name }}</p>
+                                        <div class="mt-auto d-flex justify-content-between">
+                                            <a href="{{ video.get_video_url }}" class="btn btn-primary btn-sm" target="_blank">
+                                                <i class="fas fa-play me-1"></i>Watch
+                                            </a>
+                                            <a href="{% url 'trainer_panel:edit_video' video.id %}" class="btn btn-outline-secondary btn-sm">
+                                                <i class="fas fa-edit me-1"></i>Edit
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <div class="mb-4">
+                            <i class="fas fa-video fa-3x text-muted"></i>
+                        </div>
+                        <h4 class="text-muted">No Videos Found</h4>
+                        <p class="lead text-muted">You haven't added any videos yet.</p>
+                        <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#addVideoModal">
+                            <i class="fas fa-plus-circle me-2"></i>Add Your First Video
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Video Modal -->
+<div class="modal fade" id="addVideoModal" tabindex="-1" aria-labelledby="addVideoModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addVideoModalLabel">Add New Video</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addVideoForm" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="videoTitle" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="videoTitle" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="videoCourse" class="form-label">Course</label>
+                        <select class="form-select" id="videoCourse" name="course" required>
+                            <option value="">Select a course</option>
+                            {% for course in trainer.course_set.all %}
+                                <option value="{{ course.id }}">{{ course.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="videoLink" class="form-label">Video Link</label>
+                        <input type="url" class="form-control" id="videoLink" name="video_link" placeholder="https://example.com/video">
+                        <div class="form-text">Enter a YouTube, Vimeo, or other video URL</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="videoThumbnail" class="form-label">Thumbnail (Optional)</label>
+                        <input type="file" class="form-control" id="videoThumbnail" name="thumbnail" accept="image/*">
+                        <div class="form-text">Upload a thumbnail image for this video (JPG, PNG, etc.)</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="addVideoButton">Add Video</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle the add video button click
+    document.getElementById('addVideoButton').addEventListener('click', function() {
+        // Submit the form
+        document.getElementById('addVideoForm').submit();
+    });
+});
+</script>
+{% endblock %}

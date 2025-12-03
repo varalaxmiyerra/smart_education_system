@@ -1,0 +1,160 @@
+{% extends 'trainer/base.html' %}
+
+{% block title %}Student Details - Trainer Panel{% endblock %}
+
+{% block page_title %}Student Details{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Student Profile Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <img src="{% if student.photo %}{{ student.photo.url }}{% else %}https://via.placeholder.com/150{% endif %}" 
+                             alt="Profile Picture" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                        <h4>{{ student.name }}</h4>
+                        <p class="text-muted">Student</p>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label"><strong>Student ID</strong></label>
+                                    <p class="form-control-plaintext">{{ student.student_id }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label"><strong>Email Address</strong></label>
+                                    <p class="form-control-plaintext">{{ student.email }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label class="form-label"><strong>Enrolled Courses</strong></label>
+                                    <div>
+                                        {% for course in enrolled_courses %}
+                                            <span class="badge bg-primary me-1">{{ course.name }}</span>
+                                        {% empty %}
+                                            <span class="text-muted">No courses enrolled</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Attendance Statistics -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Attendance Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="stat-card text-center p-3 bg-light rounded">
+                            <h3>{{ total_classes }}</h3>
+                            <p class="mb-0">Total Classes</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card text-center p-3 bg-success text-white rounded">
+                            <h3>{{ present_count }}</h3>
+                            <p class="mb-0">Present</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card text-center p-3 bg-danger text-white rounded">
+                            <h3>{{ absent_count }}</h3>
+                            <p class="mb-0">Absent</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card text-center p-3 bg-warning text-dark rounded">
+                            <h3>{{ late_count }}</h3>
+                            <p class="mb-0">Late</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <h6>Attendance Percentage: {{ attendance_percentage }}%</h6>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" 
+                                 aria-valuenow="{{ attendance_percentage }}" aria-valuemin="0" aria-valuemax="100">
+                                {{ attendance_percentage }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Attendance Records -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Attendance Records</h5>
+            </div>
+            <div class="card-body">
+                {% if attendance_records %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Course</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in attendance_records %}
+                                    <tr>
+                                        <td>{{ record.date }}</td>
+                                        <td>{{ record.course.name }}</td>
+                                        <td>
+                                            {% if record.status == 'present' %}
+                                                <span class="badge bg-success">Present</span>
+                                            {% elif record.status == 'absent' %}
+                                                <span class="badge bg-danger">Absent</span>
+                                            {% elif record.status == 'late' %}
+                                                <span class="badge bg-warning text-dark">Late</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p>No attendance records found for this student.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="mt-3">
+            <a href="{% url 'trainer_panel:student_page' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Student List
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var progressBar = document.querySelector('.progress-bar');
+    if (progressBar) {
+        progressBar.style.width = '{{ attendance_percentage }}%';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends 'student/base.html' %}
+
+{% block title %}Assignments - Student Panel{% endblock %}
+
+{% block page_title %}My Assignments{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Assignment Overview</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">Track and manage all your course assignments in one place.</p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="card text-white bg-primary mb-3">
+                            <div class="card-header">Total Assignments</div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ total_assignments }}</h5>
+                                <p class="card-text">All assignments</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-white bg-success mb-3">
+                            <div class="card-header">Completed</div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ submitted_assignments }}</h5>
+                                <p class="card-text">Submitted assignments</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-white bg-warning mb-3">
+                            <div class="card-header">Pending</div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ pending_assignments }}</h5>
+                                <p class="card-text">Due soon</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5>Current Assignments</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Assignment</th>
+                                        <th>Course</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for assignment in assignments %}
+                                    <tr>
+                                        <td>{{ assignment.title }}</td>
+                                        <td>{{ assignment.course.name }}</td>
+                                        <td>{{ assignment.due_date|date:"M d, Y" }}</td>
+                                        <td>
+                                            {% if assignment.id in submission_dict %}
+                                                <span class="badge bg-success">Submitted</span>
+                                            {% else %}
+                                                {% if assignment.due_date < now %}
+                                                    <span class="badge bg-danger">Overdue</span>
+                                                {% else %}
+                                                    <span class="badge bg-warning">Pending</span>
+                                                {% endif %}
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="#" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#viewAssignmentModal{{ assignment.id }}">View</a>
+                                            {% if assignment.id not in submission_dict %}
+                                                <a href="#" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#submitAssignmentModal{{ assignment.id }}">Submit</a>
+                                            {% else %}
+                                                <a href="#" class="btn btn-sm btn-secondary disabled">Submit</a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center">No assignments available</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5>Submitted Assignments</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Assignment</th>
+                                        <th>Course</th>
+                                        <th>Submission Date</th>
+                                        <th>Grade</th>
+                                        <th>Feedback</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for submission in submissions %}
+                                    <tr>
+                                        <td>{{ submission.assignment.title }}</td>
+                                        <td>{{ submission.assignment.course.name }}</td>
+                                        <td>{{ submission.submitted_at|date:"M d, Y" }}</td>
+                                        <td>
+                                            {% if submission.grade %}
+                                                {{ submission.grade }}
+                                            {% else %}
+                                                <span class="text-muted">Not graded</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if submission.feedback %}
+                                                {{ submission.feedback }}
+                                            {% else %}
+                                                <span class="text-muted">No feedback</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center">No assignments submitted yet</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Assignment Modals -->
+{% for assignment in assignments %}
+<div class="modal fade" id="viewAssignmentModal{{ assignment.id }}" tabindex="-1" aria-labelledby="viewAssignmentModalLabel{{ assignment.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewAssignmentModalLabel{{ assignment.id }}">{{ assignment.title }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Course:</strong> {{ assignment.course.name }}</p>
+                <p><strong>Due Date:</strong> {{ assignment.due_date|date:"F d, Y" }}</p>
+                <p><strong>Description:</strong></p>
+                <p>{{ assignment.description }}</p>
+                {% if assignment.file %}
+                    <p><strong>Assignment File:</strong> <a href="{{ assignment.file.url }}" target="_blank">Download</a></p>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Submit Assignment Modals -->
+{% for assignment in assignments %}
+<div class="modal fade" id="submitAssignmentModal{{ assignment.id }}" tabindex="-1" aria-labelledby="submitAssignmentModalLabel{{ assignment.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="submitAssignmentModalLabel{{ assignment.id }}">Submit Assignment: {{ assignment.title }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="assignment_id" value="{{ assignment.id }}">
+                    <div class="mb-3">
+                        <label for="submissionText{{ assignment.id }}" class="form-label">Submission Text</label>
+                        <textarea class="form-control" id="submissionText{{ assignment.id }}" name="submission_text" rows="5" placeholder="Enter your submission details..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="submissionFile{{ assignment.id }}" class="form-label">Submission File (Optional)</label>
+                        <input type="file" class="form-control" id="submissionFile{{ assignment.id }}" name="submission_file" accept=".pdf,.doc,.docx,.txt,.zip">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

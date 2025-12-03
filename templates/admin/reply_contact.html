@@ -1,0 +1,40 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Reply to Contact - Smart Education System{% endblock %}
+
+{% block page_title %}Reply to Contact{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Reply to {{ contact.name }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">From:</label>
+                    <p>{{ contact.name }} ({{ contact.email }})</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Subject:</label>
+                    <p>{{ contact.subject }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Message:</label>
+                    <p>{{ contact.message }}</p>
+                </div>
+                <div class="mb-3">
+                    <label for="reply_message" class="form-label">Your Reply:</label>
+                    <textarea class="form-control" id="reply_message" name="reply_message" rows="5" required></textarea>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Send Reply</button>
+                    <a href="{% url 'admin_panel:contact' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

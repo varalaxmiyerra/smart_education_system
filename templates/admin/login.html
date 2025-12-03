@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Education System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="/static/css/admin.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #089453;
+            --primary-dark: #425f59;
+            --secondary: #ff6584;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #046640 0%, #4a5e5a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--glass-border);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .left-panel {
+            flex: 1;
+            padding: 40px;
+            background: linear-gradient(135deg, #075037, #343136);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://res.cloudinary.com/ds3wuvkwo/image/upload/v1757333469/7d25e3d8-dbc1-46be-b30a-04481326894f_hcoxfu.jpg') center/cover;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .left-panel-content {
+            position: relative;
+            z-index: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .left-panel h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            background: linear-gradient(90deg, #ff4e50, #f9d423);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .left-panel hr {
+            width: 50px;
+            border: 2px solid #ff4e50;
+            margin: 10px 0 20px 0;
+            border-radius: 2px;
+        }
+
+        .left-panel p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #d1c4e9;
+            margin-bottom: 25px;
+        }
+
+        .left-panel h3 {
+            color: #d1c4e9;
+            font-weight: 700;
+            margin: 25px 0 15px;
+            font-size: 20px;
+        }
+
+        .left-panel ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .left-panel ul li {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #d1c4e9;
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .left-panel ul li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #ff4e50;
+            font-weight: bold;
+        }
+
+        /* Slideshow Styles */
+        .slideshow-container {
+            position: relative;
+            max-width: 100%;
+            margin: 20px 0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .slides {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 200px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .slide-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .slideshow-controls {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+            gap: 10px;
+        }
+
+        .slideshow-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .slideshow-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .slideshow-dots {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .dot.active {
+            background: #ff4e50;
+            transform: scale(1.2);
+        }
+
+        .features-icons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.7);
+            transition: var(--transition);
+        }
+
+        .feature-icon:hover {
+            color: #ff4e50;
+            transform: translateY(-5px);
+        }
+
+        .right-panel {
+            flex: 1;
+            max-width: 450px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+        }
+
+        .right-panel h2 {
+            margin: 0 0 30px 0;
+            font-weight: 700;
+            font-size: 32px;
+            text-align: center;
+            color: #ffffff;
+            text-shadow: 0 0 5px #ff4e50;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ddd;
+        }
+
+        .input-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-container input {
+            flex: 1;
+            padding: 15px 50px 15px 15px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            outline: none;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            transition: var(--transition);
+        }
+
+        .input-container input::placeholder {
+            color: #ccc;
+        }
+
+        .input-container input:focus {
+            border-color: #ff4e50;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 10px rgba(255, 78, 80, 0.5);
+        }
+
+        .toggle-btn {
+            position: absolute;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #ccc;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .toggle-btn:hover {
+            color: #ff4e50;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .role-selection {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 12px 0;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .role-btn.active {
+            background: linear-gradient(90deg, #ff4e50, #f9d423);
+            color: #1a0529;
+            border-color: #ff4e50;
+            box-shadow: 0 4px 15px rgba(255, 78, 80, 0.7);
+        }
+
+        .role-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        button[type="submit"] {
+            padding: 15px 0;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #ff4e50, #f9d423);
+            color: #1a0529;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 78, 80, 0.7);
+            transition: var(--transition);
+            margin-top: 10px;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 78, 80, 0.9);
+        }
+
+        .login-here-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .login-here-container a {
+            color: #faf8f8;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .login-here-container a:hover {
+            color: #ff4e50;
+            text-decoration: underline;
+        }
+
+        .social-icons {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .social-icons a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 18px;
+            transition: var(--transition);
+        }
+
+        .social-icons a:hover {
+            background: linear-gradient(90deg, #ff4e50, #f9d423);
+            transform: translateY(-3px);
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #4d0553, #5a087a);
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 600px;
+            color: #fcf5f5;
+            box-shadow: 0 0 25px rgba(240, 237, 237, 0.7);
+            font-size: 16px;
+            position: relative;
+            animation: modalFadeIn 0.5s;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            font-weight: 700;
+            font-size: 28px;
+            color: #f5f0f0;
+            margin-bottom: 20px;
+        }
+
+        .modal-content img {
+            width: 100%;
+            max-width: 300px;
+            margin: 10px auto 20px;
+            border-radius: 10px;
+            display: block;
+        }
+
+        .modal-content p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .modal-content ul {
+            padding-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .modal-content ul li {
+            margin-bottom: 10px;
+        }
+
+        .close {
+            color: #ff4e50;
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close:hover {
+            color: #f9d423;
+            transform: scale(1.1);
+        }
+
+        /* Background icons */
+        .background-icon {
+            position: absolute;
+            font-size: 60px;
+            color: rgba(255, 255, 255, 0.1);
+            z-index: 0;
+            animation: slow-float 6s ease-in-out infinite;
+        }
+
+        #bg-book { top: 20px; right: 150px; }
+        #bg-grad { bottom: 50px; left: 100px; animation-delay: 2s; }
+        #bg-star { top: 150px; left: 50px; animation-delay: 4s; }
+
+        @keyframes slow-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                max-width: 90%;
+            }
+            
+            .left-panel, .right-panel {
+                width: 100%;
+                max-width: 100%;
+            }
+            
+            .left-panel {
+                padding: 30px 20px;
+            }
+            
+            .right-panel {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left-panel">
+            <div class="left-panel-content">
+                <div>
+                    <h1>Smart Education System</h1>
+                    <hr>
+                    <p>Welcome to our innovative learning platform. Access your courses, materials, and interactive sessions all in one place.</p>
+                    
+                    <h3>Why Choose Us?</h3>
+                    <ul>
+                        <li>Interactive learning experiences</li>
+                        <li>Access to expert trainers</li>
+                        <li>Comprehensive course materials</li>
+                        <li>Real-time progress tracking</li>
+                        <li>24/7 support and assistance</li>
+                    </ul>
+                </div>
+                
+                <div class="slideshow-container">
+                    <div class="slides">
+                        <div class="slide">
+                            <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Learning">
+                            <div class="slide-caption">Engaging Learning Experience</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="features-icons">
+                    <span class="feature-icon">📚</span>
+                    <span class="feature-icon">🎓</span>
+                    <span class="feature-icon">💡</span>
+                    <span class="feature-icon">🎯</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="right-panel">
+            <h2>Login to Account</h2>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="user_type">Login As</label>
+                    <div class="role-selection">
+                        <button type="button" class="role-btn active" data-role="admin">Admin</button>
+                        <button type="button" class="role-btn" data-role="trainer">Trainer</button>
+                        <button type="button" class="role-btn" data-role="student">Student</button>
+                    </div>
+                    <input type="hidden" id="user_type" name="user_type" value="admin">
+                </div>
+                
+                <div class="form-group">
+                    <label for="username">ID</label>
+                    <div class="input-container">
+                        <input type="text" id="username" name="username" placeholder="Enter your ID" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-container">
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                        <button type="button" class="toggle-btn">👁️</button>
+                    </div>
+                </div>
+                
+                <button type="submit">Sign In</button>
+            </form>
+            
+           
+            
+           
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Role selection functionality
+        const roleButtons = document.querySelectorAll('.role-btn');
+        const userTypeInput = document.getElementById('user_type');
+        
+        roleButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons
+                roleButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Set the hidden input value
+                userTypeInput.value = this.dataset.role;
+            });
+        });
+        
+        // Password visibility toggle
+        const toggleBtn = document.querySelector('.toggle-btn');
+        const passwordInput = document.getElementById('password');
+        
+        toggleBtn.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.textContent = type === 'password' ? '👁️' : '🔒';
+        });
+        
+        // Simple slideshow functionality
+        let slideIndex = 0;
+        const slides = document.querySelector('.slides');
+        const slideCount = document.querySelectorAll('.slide').length;
+        
+        function showSlides() {
+            slideIndex++;
+            if (slideIndex >= slideCount) {
+                slideIndex = 0;
+            }
+            slides.style.transform = `translateX(-${slideIndex * 100}%)`;
+        }
+        
+        setInterval(showSlides, 3000);
+    </script>
+</body>
+</html>

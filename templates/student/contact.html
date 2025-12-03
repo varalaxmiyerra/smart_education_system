@@ -1,0 +1,353 @@
+{% extends 'student/base.html' %}
+
+{% block title %}Contact Support - Student Panel{% endblock %}
+
+{% block page_title %}Contact Support{% endblock %}
+
+{% block content %}
+<style>
+    .section-header {
+        border-bottom: 3px solid #085c43;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-weight: 700;
+        color: #085c43;
+        position: relative;
+        text-align: center;
+        font-size: 2rem;
+    }
+    
+    .section-header:after {
+        content: '';
+        position: absolute;
+        bottom: -3px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 150px;
+        height: 3px;
+        background: #2b2c2c;
+        border-radius: 3px;
+    }
+    
+    .page-description {
+        text-align: center;
+        color: #6c757d;
+        font-size: 1.1rem;
+        margin-bottom: 30px;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .contact-form {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        padding: 30px;
+        margin-bottom: 40px;
+        transition: all 0.4s ease;
+        border: none;
+    }
+    
+    .contact-form:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .form-title {
+        font-weight: 700;
+        color: #085c43;
+        margin-bottom: 15px;
+        text-align: center;
+        font-size: 1.8rem;
+    }
+    
+    .form-description {
+        text-align: center;
+        color: #6c757d;
+        margin-bottom: 30px;
+        font-size: 1.1rem;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 12px 15px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+        margin-bottom: 20px;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #085c43;
+        box-shadow: 0 0 0 0.2rem rgba(8, 148, 83, 0.25);
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #2b2c2c;
+        margin-bottom: 8px;
+    }
+    
+    .submit-btn {
+        background: linear-gradient(135deg, #085c43 0%, #2b2c2c 100%);
+        border: none;
+        border-radius: 50px;
+        padding: 12px 30px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(8, 92, 67, 0.3);
+        color: white;
+        width: 100%;
+        margin-top: 10px;
+    }
+    
+    .submit-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(8, 92, 67, 0.5);
+        color: white;
+    }
+    
+    .message-history-card {
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s ease;
+        border: none;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        overflow: hidden;
+    }
+    
+    .message-history-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+    
+    .message-history-card .card-header {
+        font-weight: 700;
+        border-bottom: none;
+        background: linear-gradient(to right, #085c43, #1a5c4a);
+        color: white;
+        padding: 20px;
+    }
+    
+    .table-responsive {
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .table {
+        margin-bottom: 0;
+    }
+    
+    .table thead th {
+        background: linear-gradient(to right, #085c43, #1a5c4a);
+        color: white;
+        font-weight: 600;
+        border: none;
+        padding: 15px;
+    }
+    
+    .table tbody td {
+        padding: 15px;
+        vertical-align: middle;
+    }
+    
+    .trainer-messages {
+        background-color: rgba(76, 175, 80, 0.1);
+        border-left: 4px solid #4caf50;
+    }
+    
+    .badge-status {
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    .badge-replied {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        color: white;
+    }
+    
+    .badge-pending {
+        background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+        color: #212529;
+    }
+    
+    .no-messages {
+        text-align: center;
+        padding: 40px 20px;
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+    
+    .contact-icon {
+        font-size: 5rem;
+        color: #085c43;
+        opacity: 0.7;
+        margin-bottom: 25px;
+    }
+    
+    @media (max-width: 768px) {
+        .section-header {
+            font-size: 1.7rem;
+        }
+        
+        .form-title {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <h3 class="section-header mb-0">Contact Support</h3>
+        <p class="page-description">Reach out to our support team, trainers, or administrators. View your message history and track responses.</p>
+    </div>
+</div>
+
+<!-- Send Message Section -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="contact-form">
+            <div class="text-center">
+                <div class="contact-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <h3 class="form-title">Send Message</h3>
+                <p class="form-description">Need help? Send a message to our support team, trainers, or administrators.</p>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label for="contactName" class="form-label">Your Name</label>
+                    <input type="text" class="form-control" id="contactName" name="name" value="{{ student.name }}" readonly>
+                </div>
+                <div class="mb-4">
+                    <label for="contactEmail" class="form-label">Your Email</label>
+                    <input type="email" class="form-control" id="contactEmail" name="email" value="{{ student.email }}" readonly>
+                </div>
+                <div class="mb-4">
+                    <label for="contactRecipient" class="form-label">Send To</label>
+                    <select class="form-select" id="contactRecipient" name="recipient" required>
+                        <option value="">Select recipient</option>
+                        <option value="support">Support Team</option>
+                        <option value="our_trainer">Our Trainer (Course Instructor)</option>
+                        <option value="admin">Administrators</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="contactSubject" class="form-label">Subject</label>
+                    <input type="text" class="form-control" id="contactSubject" name="subject" placeholder="Enter subject" required>
+                </div>
+                <div class="mb-4">
+                    <label for="contactMessage" class="form-label">Message</label>
+                    <textarea class="form-control" id="contactMessage" name="message" rows="6" placeholder="Describe your issue or question in detail" required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Messages from Trainers Section -->
+{% if trainer_messages %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card message-history-card">
+            <div class="card-header">
+                <h5 class="mb-0">Messages from Your Trainers</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Trainer</th>
+                                <th>Subject</th>
+                                <th>Message</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for message in trainer_messages %}
+                                <tr class="trainer-messages">
+                                    <td>{{ message.name }}</td>
+                                    <td>
+                                        {% if '[TO SPECIFIC STUDENTS]' in message.message %}
+                                            Specific Message
+                                        {% elif '[TO STUDENTS]' in message.message %}
+                                            General Message
+                                        {% else %}
+                                            Message from Trainer
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ message.message|truncatewords:10 }}</td>
+                                    <td>{{ message.created_at|date:"M d, Y H:i" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Message History Section -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card message-history-card">
+            <div class="card-header">
+                <h5 class="mb-0">Your Message History</h5>
+            </div>
+            <div class="card-body">
+                {% if contact_messages %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Message</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for message in contact_messages %}
+                                    <tr>
+                                        <td>
+                                            {% if message.message|slice:":8" == "Subject:" %}
+                                                {{ message.message|slice:"9:"|truncatewords:1 }}
+                                            {% else %}
+                                                No Subject
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ message.message|truncatewords:10 }}</td>
+                                        <td>{{ message.created_at|date:"M d, Y H:i" }}</td>
+                                        <td>
+                                            {% if message.replied %}
+                                                <span class="badge badge-status badge-replied">Replied</span>
+                                            {% else %}
+                                                <span class="badge badge-status badge-pending">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="no-messages">
+                        <i class="fas fa-inbox fa-2x mb-3"></i>
+                        <p>You haven't sent any messages yet. Use the form above to contact support.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

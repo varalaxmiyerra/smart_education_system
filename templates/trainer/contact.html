@@ -1,0 +1,254 @@
+{% extends 'trainer/base.html' %}
+
+{% block title %}Contact Support - Trainer Panel{% endblock %}
+
+{% block page_title %}Contact Support{% endblock %}
+
+{% block content %}
+<style>
+    .stat-card {
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 25px;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+    
+    .section-header {
+        border-bottom: 3px solid #085c43;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-weight: 700;
+        color: #085c43;
+    }
+    
+    .stat-number {
+        font-weight: 700;
+        margin-bottom: 5px;
+        font-size: 2rem;
+    }
+    
+    .stat-label {
+        font-size: 1rem;
+        color: #6c757d;
+    }
+    
+    .icon-stat {
+        font-size: 2.5rem;
+        color: #085c43;
+        margin-bottom: 15px;
+    }
+    
+    .contact-form {
+        background: linear-gradient(to bottom, #ffffff, #f8f9fa);
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+    
+    .message-history {
+        margin-top: 30px;
+    }
+</style>
+
+<!-- Send Message Section -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="contact-form">
+            <h3 class="section-header">Send Message</h3>
+            <p class="lead">Need help? Send a message to our support team or communicate with your students.</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="contactName" class="form-label">Your Name</label>
+                    <input type="text" class="form-control" id="contactName" name="name" value="{{ trainer.name }}" readonly>
+                </div>
+                <div class="mb-3">
+                    <label for="contactEmail" class="form-label">Your Email</label>
+                    <input type="email" class="form-control" id="contactEmail" name="email" value="{{ trainer.email }}" readonly>
+                </div>
+                <div class="mb-3">
+                    <label for="recipientType" class="form-label">Send To</label>
+                    <select class="form-control" id="recipientType" name="recipient_type">
+                        <option value="support">Support Team/Admins</option>
+                        <option value="all_students">All My Students</option>
+                        <option value="specific_course">All Students in a Specific Course</option>
+                        <option value="specific_students">Specific Students in a Course</option>
+                        <option value="all">All (Students + Support Team)</option>
+                    </select>
+                </div>
+                <div class="mb-3" id="courseSelection" style="display: none;">
+                    <label for="course" class="form-label">Select Course</label>
+                    <select class="form-control" id="course" name="course">
+                        <option value="">-- Select a Course --</option>
+                        {% for course in courses %}
+                            <option value="{{ course.id }}">{{ course.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3" id="studentSelection" style="display: none;">
+                    <label for="students" class="form-label">Select Students</label>
+                    <select class="form-control" id="students" name="students" multiple size="5">
+                        <option value="">-- First select a course --</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="contactSubject" class="form-label">Message Topic</label>
+                    <input type="text" class="form-control" id="contactSubject" name="message_topic" placeholder="Enter topic" required>
+                </div>
+                <div class="mb-3">
+                    <label for="contactMessage" class="form-label">Message</label>
+                    <textarea class="form-control" id="contactMessage" name="message" rows="5" placeholder="Describe your issue or question in detail" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Send Message</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Message History Section -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card message-history">
+            <div class="card-header">
+                <h5>Your Message History</h5>
+            </div>
+            <div class="card-body">
+                {% if contact_messages or student_messages %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Message</th>
+                                    <th>Date</th>
+                                    <th>Recipients</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for message in contact_messages %}
+                                    <tr>
+                                        <td>{{ message.message|truncatewords:10 }}</td>
+                                        <td>{{ message.created_at|date:"M d, Y H:i" }}</td>
+                                        <td>Support Team</td>
+                                        <td>
+                                            {% if message.replied %}
+                                                <span class="badge bg-success">Replied</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                
+                                {% for message in student_messages %}
+                                    <tr>
+                                        <td>{{ message.message|truncatewords:10 }}</td>
+                                        <td>{{ message.created_at|date:"M d, Y H:i" }}</td>
+                                        <td>Students</td>
+                                        <td>
+                                            <span class="badge bg-info">Sent</span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p>You haven't sent any messages yet. Use the form above to contact support or your students.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const recipientType = document.getElementById('recipientType');
+        const courseSelection = document.getElementById('courseSelection');
+        const studentSelection = document.getElementById('studentSelection');
+        const courseSelect = document.getElementById('course');
+        const studentSelect = document.getElementById('students');
+        
+        // Show/hide course and student selection based on recipient type
+        recipientType.addEventListener('change', function() {
+            if (this.value === 'specific_students' || this.value === 'specific_course') {
+                courseSelection.style.display = 'block';
+                studentSelection.style.display = this.value === 'specific_students' ? 'block' : 'none';
+            } else {
+                courseSelection.style.display = 'none';
+                studentSelection.style.display = 'none';
+            }
+        });
+        
+        // Load students when a course is selected
+        courseSelect.addEventListener('change', function() {
+            const courseId = this.value;
+            if (courseId) {
+                // Clear previous options
+                studentSelect.innerHTML = '';
+                
+                // Add loading option
+                const loadingOption = document.createElement('option');
+                loadingOption.text = 'Loading students...';
+                studentSelect.add(loadingOption);
+                
+                // Make AJAX request to get students
+                fetch(`?course_id=${courseId}`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Clear the select
+                    studentSelect.innerHTML = '';
+                    
+                    // Add a placeholder option
+                    const placeholder = document.createElement('option');
+                    placeholder.text = '-- Select Students --';
+                    placeholder.disabled = true;
+                    placeholder.selected = true;
+                    studentSelect.add(placeholder);
+                    
+                    // Add students to the select
+                    if (data.students.length > 0) {
+                        data.students.forEach(function(student) {
+                            const option = document.createElement('option');
+                            option.value = student.id;
+                            option.text = student.name;
+                            studentSelect.add(option);
+                        });
+                    } else {
+                        const noStudentsOption = document.createElement('option');
+                        noStudentsOption.text = 'No students enrolled in this course';
+                        noStudentsOption.disabled = true;
+                        studentSelect.add(noStudentsOption);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    studentSelect.innerHTML = '<option value="">Error loading students</option>';
+                });
+            } else {
+                studentSelect.innerHTML = '<option value="">-- First select a course --</option>';
+            }
+        });
+    });
+</script>
+{% endblock %}

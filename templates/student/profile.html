@@ -1,0 +1,190 @@
+{% extends 'student/base.html' %}
+
+{% block title %}Profile - Student Panel{% endblock %}
+
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Profile Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <img src="{% if student.photo %}{{ student.photo.url }}{% else %}https://res.cloudinary.com/ds3wuvkwo/image/upload/v1757430111/Screenshot_217_dys7md.png{% endif %}" 
+                             alt="Profile Picture" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                        <h4>{{ student.name }}</h4>
+                        <p class="text-muted">Student</p>
+                        <button class="btn btn-outline-primary" id="changePhotoBtn">Change Photo</button>
+                        <input type="file" name="photo" id="photoInput" accept="image/*" class="d-none">
+                    </div>
+                    <div class="col-md-8">
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <!-- Hidden file input for photo upload -->
+                            <div class="mb-3">
+                                <label for="studentId" class="form-label">Student ID</label>
+                                <input type="text" class="form-control" id="studentId" value="{{ student.student_id }}" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label for="fullName" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="fullName" value="{{ student.name }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" value="{{ student.email }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="enrolledCourses" class="form-label">Enrolled Courses</label>
+                                <input type="text" class="form-control" id="enrolledCourses" 
+                                       value="{% for course in student.enrolled_courses.all %}{{ course.name }}{% if not forloop.last %}, {% endif %}{% endfor %}" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label for="enrollmentDate" class="form-label">Enrollment Date</label>
+                                <input type="text" class="form-control" id="enrollmentDate" value="September 1, 2025" readonly>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                                Change Password
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Academic Progress</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Overall Progress</h6>
+                        <div class="progress mb-3">
+                            <div class="progress-bar" role="progressbar" style="width: {{ overall_progress }}%" aria-valuenow="{{ overall_progress }}" aria-valuemin="0" aria-valuemax="100">{{ overall_progress }}%</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Course Completion</h6>
+                        <div class="progress mb-3">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ course_completion }}%" aria-valuenow="{{ course_completion }}" aria-valuemin="0" aria-valuemax="100">{{ course_completion }}%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h6>Current Courses</h6>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Progress</th>
+                                    <th>Assignments</th>
+                                    <th>Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for course_detail in course_details %}
+                                <tr>
+                                    <td>{{ course_detail.course.name }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 10px;">
+                                            <div class="progress-bar" role="progressbar" style="width: {{ course_detail.progress }}%"></div>
+                                        </div>
+                                    </td>
+                                    <td>{{ course_detail.assignments }}</td>
+                                    <td>{{ course_detail.grade }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No courses enrolled</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changePasswordModalLabel">Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">Current Password</label>
+                        <input type="password" class="form-control" id="currentPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">New Password</label>
+                        <input type="password" class="form-control" id="newPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-control" id="confirmPassword" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const changePhotoBtn = document.getElementById('changePhotoBtn');
+        const photoInput = document.getElementById('photoInput');
+        const mainForm = document.querySelector('form');
+        
+        changePhotoBtn.addEventListener('click', function() {
+            photoInput.click();
+        });
+        
+        photoInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                // Create a new FormData object from the form
+                const formData = new FormData(mainForm);
+                // Add the photo file to the form data
+                formData.set('photo', this.files[0]);
+                
+                // Submit the form via fetch
+                fetch(window.location.href, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Reload the page to show the updated photo
+                        location.reload();
+                    } else {
+                        alert('Error updating profile photo.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error updating profile photo.');
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

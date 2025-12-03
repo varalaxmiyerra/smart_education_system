@@ -1,0 +1,69 @@
+{% extends 'trainer/base.html' %}
+
+{% block title %}Edit Material - Trainer Panel{% endblock %}
+
+{% block page_title %}Edit Material{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Edit Material</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Title *</label>
+                                <input type="text" class="form-control" id="title" name="title" value="{{ material.title }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="course" class="form-label">Course *</label>
+                                <select class="form-select" id="course" name="course" required>
+                                    <option value="">Select a course</option>
+                                    {% for course in courses %}
+                                        <option value="{{ course.id }}" {% if course.id == material.related_course.id %}selected{% endif %}>{{ course.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="current_file" class="form-label">Current File</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="current_file" value="{{ material.file.name }}" readonly>
+                                    <a href="{{ material.file.url }}" class="btn btn-outline-primary" target="_blank">View</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="file" class="form-label">Replace File (Optional)</label>
+                                <input type="file" class="form-control" id="file" name="file">
+                                <div class="form-text">Leave empty to keep the current file</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'trainer_panel:materials' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Materials
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Update Material
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
